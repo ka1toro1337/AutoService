@@ -1,0 +1,56 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "AutoService.WPF/1.0.0": {
+        "dependencies": {
+          "AutoService.Core": "1.0.0",
+          "AutoService.Data": "1.0.0"
+        },
+        "runtime": {
+          "AutoService.WPF.dll": {}
+        }
+      },
+      "AutoService.Core/1.0.0": {
+        "runtime": {
+          "AutoService.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "AutoService.Data/1.0.0": {
+        "dependencies": {
+          "AutoService.Core": "1.0.0"
+        },
+        "runtime": {
+          "AutoService.Data.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "AutoService.WPF/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "AutoService.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "AutoService.Data/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
