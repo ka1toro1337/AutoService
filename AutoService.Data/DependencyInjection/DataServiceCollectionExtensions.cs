@@ -1,4 +1,7 @@
-﻿using AutoService.Data.Context;
+﻿
+using AutoService.Core.Repositories.Interfaces;
+using AutoService.Data.Context;
+using AutoService.Data.Repositories.Implementations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,6 +18,12 @@ public static class DataServiceCollectionExtensions
         {
             options.UseSqlite($"Data Source={databasePath}");
         });
+
+        services.AddScoped<IClientRepository, ClientRepository>();
+        services.AddScoped<ICarRepository, CarRepository>();
+        services.AddScoped<IMasterRepository, MasterRepository>();
+        services.AddScoped<IServiceRepository, ServiceRepository>();
+        services.AddScoped<IRepairOrderRepository, RepairOrderRepository>();
 
         return services;
     }
