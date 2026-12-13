@@ -1,0 +1,17 @@
+﻿
+using AutoService.Core.Models;
+
+namespace AutoService.Core.Services.Interfaces;
+
+public interface IMasterService
+{
+    Task<List<Master>> GetAllAsync();
+
+    Task<Master?> GetByIdAsync(int id);
+
+    Task AddAsync(Master master);
+
+    Task UpdateAsync(Master master);
+
+    Task DeleteAsync(int id);
+}
