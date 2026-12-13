@@ -4,7 +4,9 @@
              xmlns:dashboard="clr-namespace:AutoService.WPF.ViewModels.Dashboard"
              xmlns:dashboardViews="clr-namespace:AutoService.WPF.Views.Dashboard"
              xmlns:clients="clr-namespace:AutoService.WPF.ViewModels.Clients"
-             xmlns:clientsViews="clr-namespace:AutoService.WPF.Views.Clients">
+             xmlns:clientsViews="clr-namespace:AutoService.WPF.Views.Clients"
+             xmlns:cars="clr-namespace:AutoService.WPF.ViewModels.Cars"
+             xmlns:carsViews="clr-namespace:AutoService.WPF.Views.Cars">
 
     <Application.Resources>
         
@@ -15,7 +17,11 @@
         <DataTemplate DataType="{x:Type clients:ClientsViewModel}">
             <clientsViews:ClientsView/>
         </DataTemplate>
-        
+
+        <DataTemplate DataType="{x:Type cars:CarsViewModel}">
+            <carsViews:CarsView/>
+        </DataTemplate>
+
     </Application.Resources>
 
 </Application>

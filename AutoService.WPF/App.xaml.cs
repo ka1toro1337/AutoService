@@ -4,11 +4,11 @@ using AutoService.Data.DependencyInjection;
 using AutoService.WPF.Services.Dialogs;
 using AutoService.WPF.Services.Navigation;
 using AutoService.WPF.ViewModels.Base;
+using AutoService.WPF.ViewModels.Cars;
 using AutoService.WPF.ViewModels.Clients;
 using AutoService.WPF.ViewModels.Dashboard;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
-using AutoService.WPF.Services.Dialogs;
 
 namespace AutoService.WPF;
 
@@ -31,6 +31,7 @@ public partial class App : Application
         services.AddScoped<MainViewModel>();
         services.AddTransient<ClientsViewModel>();
         services.AddTransient<DashboardViewModel>();
+        services.AddTransient<CarsViewModel>();
         services.AddScoped<MainWindow>();
 
         _serviceProvider = services.BuildServiceProvider(
