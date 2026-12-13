@@ -6,6 +6,7 @@ using AutoService.WPF.ViewModels.Base;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using AutoService.WPF.ViewModels.Dashboard;
+using AutoService.WPF.ViewModels.Clients;
 
 namespace AutoService.WPF;
 
@@ -25,6 +26,7 @@ public partial class App : Application
 
         services.AddScoped<INavigationService, NavigationService>();
         services.AddScoped<MainViewModel>();
+        services.AddTransient<ClientsViewModel>();
         services.AddTransient<DashboardViewModel>();
         services.AddScoped<MainWindow>();
 

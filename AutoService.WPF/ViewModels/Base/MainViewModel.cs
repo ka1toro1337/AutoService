@@ -1,7 +1,9 @@
 ﻿
 using AutoService.WPF.Services.Navigation;
-using CommunityToolkit.Mvvm.ComponentModel;
 using AutoService.WPF.ViewModels.Dashboard;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using AutoService.WPF.ViewModels.Clients;
 
 namespace AutoService.WPF.ViewModels.Base;
 
@@ -27,5 +29,17 @@ public partial class MainViewModel : ViewModelBase
     private void OnNavigated(ViewModelBase viewModel)
     {
         CurrentViewModel = viewModel;
+    }
+
+    [RelayCommand]
+    private void ShowDashboard()
+    {
+        _navigationService.NavigateTo<DashboardViewModel>();
+    }
+
+    [RelayCommand]
+    private void ShowClients()
+    {
+        _navigationService.NavigateTo<ClientsViewModel>();
     }
 }
