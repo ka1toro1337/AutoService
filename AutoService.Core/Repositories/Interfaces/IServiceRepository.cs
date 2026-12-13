@@ -11,7 +11,7 @@ public interface IServiceRepository
 
     Task AddAsync(Service service);
 
-    Task UpdateAsync(Client client);
+    Task UpdateAsync(Service service);
 
     Task DeleteAsync(int id);
 }

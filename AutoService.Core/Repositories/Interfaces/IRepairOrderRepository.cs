@@ -20,7 +20,7 @@ public interface IRepairOrderRepository
 
     Task AddAsync(RepairOrder order);
 
-    Task UpdateAsync(Client client);
+    Task UpdateAsync(RepairOrder order);
 
     Task DeleteAsync(int id);
 }

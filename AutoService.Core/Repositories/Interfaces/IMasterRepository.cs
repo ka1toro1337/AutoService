@@ -11,7 +11,7 @@ public interface IMasterRepository
 
     Task AddAsync(Master master);
 
-    Task UpdateAsync(Client client);
+    Task UpdateAsync(Master master);
 
     Task DeleteAsync(int id);
 }

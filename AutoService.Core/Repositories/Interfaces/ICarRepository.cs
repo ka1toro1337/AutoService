@@ -15,7 +15,7 @@ public interface ICarRepository
 
     Task AddAsync(Car car);
 
-    Task UpdateAsync(Client client);
+    Task UpdateAsync(Car car);
 
     Task DeleteAsync(int id);
 }
