@@ -10,3 +10,4 @@ C:\Users\blank\source\repos\AutoService\AutoService.Core\obj\Debug\net10.0\refin
 C:\Users\blank\source\repos\AutoService\AutoService.Core\obj\Debug\net10.0\AutoService.Core.pdb
 C:\Users\blank\source\repos\AutoService\AutoService.Core\obj\Debug\net10.0\ref\AutoService.Core.dll
 C:\Users\blank\source\repos\AutoService\AutoService.Core\obj\Debug\net10.0\AutoServ.16192EC9.Up2Date
+C:\Users\blank\source\repos\AutoService\AutoService.Core\obj\Debug\net10.0\AutoService.Core.sourcelink.json

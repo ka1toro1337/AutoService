@@ -13,3 +13,7 @@ C:\Users\blank\source\repos\AutoService\AutoService.Data\obj\Debug\net10.0\AutoS
 C:\Users\blank\source\repos\AutoService\AutoService.Data\obj\Debug\net10.0\refint\AutoService.Data.dll
 C:\Users\blank\source\repos\AutoService\AutoService.Data\obj\Debug\net10.0\AutoService.Data.pdb
 C:\Users\blank\source\repos\AutoService\AutoService.Data\obj\Debug\net10.0\ref\AutoService.Data.dll
+C:\Users\blank\source\repos\AutoService\AutoService.Data\bin\Debug\net10.0\AutoService.Data.runtimeconfig.json
+C:\Users\blank\source\repos\AutoService\AutoService.Data\bin\Debug\net10.0\AutoService.Data.runtimeconfig.dev.json
+C:\Users\blank\source\repos\AutoService\AutoService.Data\obj\Debug\net10.0\AutoService.Data.sourcelink.json
+C:\Users\blank\source\repos\AutoService\AutoService.Data\obj\Debug\net10.0\AutoService.Data.genruntimeconfig.cache
