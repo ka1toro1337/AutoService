@@ -1,8 +1,9 @@
 ﻿
+using AutoService.Core.Services.DependencyInjection;
 using AutoService.Data.DependencyInjection;
+using AutoService.WPF.ViewModels.Base;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
-using AutoService.Core.Services.DependencyInjection;
 
 namespace AutoService.WPF;
 
@@ -18,9 +19,9 @@ public partial class App : Application
         var services = new ServiceCollection();
 
         services.AddData();
-
         services.AddCoreServices();
 
+        services.AddScoped<MainViewModel>();
         services.AddScoped<MainWindow>();
 
         _serviceProvider = services.BuildServiceProvider(
