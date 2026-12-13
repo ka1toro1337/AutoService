@@ -3,10 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Grid Background="#F4F6F9">
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Заголовок -->
@@ -22,14 +24,16 @@
                        FontSize="14"
                        Foreground="#68778A"
                        Margin="0,6,0,0"/>
+
         </StackPanel>
 
-        <!-- Поиск и действия -->
+        <!-- Поиск и добавление -->
         <Grid Grid.Row="1"
               Margin="0,0,0,15">
 
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
@@ -47,69 +51,95 @@
                     Content="Найти"
                     Command="{Binding SearchClientsCommand}"
                     Padding="20,8"
-                    Margin="0,0,10,0"
-                    Background="#2563EB"
-                    Foreground="White"
-                    BorderThickness="0"
-                    Cursor="Hand"/>
+                    Margin="0,0,10,0"/>
 
             <Button Grid.Column="2"
+                    Content="Добавить"
+                    Command="{Binding AddClientCommand}"
+                    Padding="20,8"
+                    Margin="0,0,10,0"
+                    Background="#2563EB"
+                    Foreground="White"/>
+
+            <Button Grid.Column="3"
                     Content="Обновить"
                     Command="{Binding LoadClientsCommand}"
-                    Padding="20,8"
-                    Background="#475569"
-                    Foreground="White"
-                    BorderThickness="0"
-                    Cursor="Hand"/>
+                    Padding="20,8"/>
 
         </Grid>
 
         <!-- Таблица -->
-        <Grid Grid.Row="2">
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding Clients}"
+                  SelectedItem="{Binding SelectedClient}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  Background="White"
+                  BorderBrush="#E2E8F0"
+                  RowHeight="42">
 
-            <DataGrid ItemsSource="{Binding Clients}"
-                      AutoGenerateColumns="False"
-                      IsReadOnly="True"
-                      CanUserAddRows="False"
-                      HeadersVisibility="Column"
-                      GridLinesVisibility="Horizontal"
-                      Background="White"
-                      BorderBrush="#E2E8F0"
-                      RowHeight="42">
+            <DataGrid.Columns>
 
-                <DataGrid.Columns>
+                <DataGridTextColumn Header="ID"
+                                    Binding="{Binding Id}"
+                                    Width="60"/>
 
-                    <DataGridTextColumn Header="ID"
-                                        Binding="{Binding Id}"
-                                        Width="60"/>
+                <DataGridTextColumn Header="Фамилия"
+                                    Binding="{Binding LastName}"
+                                    Width="*"/>
 
-                    <DataGridTextColumn Header="Фамилия"
-                                        Binding="{Binding LastName}"
-                                        Width="*"/>
+                <DataGridTextColumn Header="Имя"
+                                    Binding="{Binding FirstName}"
+                                    Width="*"/>
 
-                    <DataGridTextColumn Header="Имя"
-                                        Binding="{Binding FirstName}"
-                                        Width="*"/>
+                <DataGridTextColumn Header="Отчество"
+                                    Binding="{Binding Patronymic}"
+                                    Width="*"/>
 
-                    <DataGridTextColumn Header="Отчество"
-                                        Binding="{Binding Patronymic}"
-                                        Width="*"/>
+                <DataGridTextColumn Header="Телефон"
+                                    Binding="{Binding Phone}"
+                                    Width="*"/>
 
-                    <DataGridTextColumn Header="Телефон"
-                                        Binding="{Binding Phone}"
-                                        Width="*"/>
+            </DataGrid.Columns>
 
-                </DataGrid.Columns>
-            </DataGrid>
+        </DataGrid>
 
-            <TextBlock Text="{Binding ErrorMessage}"
+        <!-- Нижняя панель -->
+        <Grid Grid.Row="3"
+              Margin="0,12,0,0">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       Text="{Binding ErrorMessage}"
                        Foreground="#DC2626"
-                       FontSize="14"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Bottom"
-                       Margin="10"/>
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap"/>
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal">
+
+                <Button Content="Редактировать"
+                        Command="{Binding EditClientCommand}"
+                        Padding="15,8"
+                        Margin="0,0,10,0"/>
+
+                <Button Content="Удалить"
+                        Command="{Binding DeleteClientCommand}"
+                        Padding="15,8"
+                        Background="#DC2626"
+                        Foreground="White"/>
+
+            </StackPanel>
 
         </Grid>
+
     </Grid>
 
 </UserControl>
