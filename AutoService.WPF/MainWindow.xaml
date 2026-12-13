@@ -3,7 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{Binding WindowTitle}"
         Height="720"
-        Width="1280">
+        Width="1280"
+        MinHeight="720"
+        MinWidth="1280">
+
     <Grid>
+        <ContentControl Content="{Binding CurrentViewModel}" />
     </Grid>
+
 </Window>

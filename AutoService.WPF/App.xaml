@@ -1,8 +1,13 @@
 ﻿<Application x:Class="AutoService.WPF.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:AutoService.WPF">
+             xmlns:dashboard="clr-namespace:AutoService.WPF.ViewModels.Dashboard"
+             xmlns:dashboardViews="clr-namespace:AutoService.WPF.Views.Dashboard">
+
     <Application.Resources>
-         
+        <DataTemplate DataType="{x:Type dashboard:DashboardViewModel}">
+            <dashboardViews:DashboardView/>
+        </DataTemplate>
     </Application.Resources>
+
 </Application>

@@ -1,9 +1,11 @@
 ﻿
 using AutoService.Core.Services.DependencyInjection;
 using AutoService.Data.DependencyInjection;
+using AutoService.WPF.Services.Navigation;
 using AutoService.WPF.ViewModels.Base;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
+using AutoService.WPF.ViewModels.Dashboard;
 
 namespace AutoService.WPF;
 
@@ -21,7 +23,9 @@ public partial class App : Application
         services.AddData();
         services.AddCoreServices();
 
+        services.AddScoped<INavigationService, NavigationService>();
         services.AddScoped<MainViewModel>();
+        services.AddTransient<DashboardViewModel>();
         services.AddScoped<MainWindow>();
 
         _serviceProvider = services.BuildServiceProvider(
