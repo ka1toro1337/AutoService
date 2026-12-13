@@ -2,6 +2,7 @@
 using AutoService.Data.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
+using AutoService.Core.Services.DependencyInjection;
 
 namespace AutoService.WPF;
 
@@ -17,6 +18,8 @@ public partial class App : Application
         var services = new ServiceCollection();
 
         services.AddData();
+
+        services.AddCoreServices();
 
         services.AddScoped<MainWindow>();
 

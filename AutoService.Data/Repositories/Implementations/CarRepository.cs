@@ -27,6 +27,7 @@ public class CarRepository : ICarRepository
             .ToListAsync();
     }
 
+
     public async Task<Car?> GetByIdAsync(int id)
     {
         await using var context = await _contextFactory.CreateDbContextAsync();
@@ -34,8 +35,10 @@ public class CarRepository : ICarRepository
         return await context.Cars
             .AsNoTracking()
             .Include(x => x.Client)
+            .Include(x => x.RepairOrders)
             .FirstOrDefaultAsync(x => x.Id == id);
     }
+
 
     public async Task<Car?> GetByLicensePlateAsync(string licensePlate)
     {

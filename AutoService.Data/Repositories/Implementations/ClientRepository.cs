@@ -35,6 +35,7 @@ public class ClientRepository : IClientRepository
         return await context.Clients
             .AsNoTracking()
             .Include(x => x.Cars)
+            .Include(x => x.RepairOrders)
             .FirstOrDefaultAsync(x => x.Id == id);
     }
 
