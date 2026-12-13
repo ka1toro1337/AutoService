@@ -1,5 +1,4 @@
 ﻿
-using AutoService.Core.Enums;
 using AutoService.Core.Models;
 using AutoService.Core.Repositories.Interfaces;
 using AutoService.Data.Context;
@@ -7,39 +6,38 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AutoService.Data.Repositories.Implementations;
 
-public class RepairOrderRepository(AppDbContext context)
-    : IRepairOrderRepository
+public class RepairOrderRepository : IRepairOrderRepository
 {
-    private IQueryable<RepairOrder> GetOrdersWithDetails()
+    private readonly IDbContextFactory<AppDbContext> _contextFactory;
+
+    public RepairOrderRepository(IDbContextFactory<AppDbContext> contextFactory)
     {
-        return context.RepairOrders
-            .Include(x => x.Client)
-            .Include(x => x.Car)
-            .Include(x => x.Master)
-            .Include(x => x.OrderServices)
-                .ThenInclude(x => x.Service);
+        _contextFactory = contextFactory;
     }
 
     public async Task<List<RepairOrder>> GetAllAsync()
     {
-        return await GetOrdersWithDetails()
-            .AsNoTracking()
+        await using var context = await _contextFactory.CreateDbContextAsync();
+
+        return await GetOrdersWithDetails(context)
             .OrderByDescending(x => x.DateReceived)
             .ToListAsync();
     }
 
     public async Task<RepairOrder?> GetByIdAsync(int id)
     {
-        return await GetOrdersWithDetails()
-            .AsNoTracking()
+        await using var context = await _contextFactory.CreateDbContextAsync();
+
+        return await GetOrdersWithDetails(context)
             .FirstOrDefaultAsync(x => x.Id == id);
     }
 
     public async Task<List<RepairOrder>> GetByStatusAsync(
-        OrderStatus status)
+        AutoService.Core.Enums.OrderStatus status)
     {
-        return await GetOrdersWithDetails()
-            .AsNoTracking()
+        await using var context = await _contextFactory.CreateDbContextAsync();
+
+        return await GetOrdersWithDetails(context)
             .Where(x => x.Status == status)
             .OrderByDescending(x => x.DateReceived)
             .ToListAsync();
@@ -49,48 +47,42 @@ public class RepairOrderRepository(AppDbContext context)
         DateTime startDate,
         DateTime endDate)
     {
-        DateTime start = startDate.Date;
-        DateTime endExclusive = endDate.Date.AddDays(1);
+        await using var context = await _contextFactory.CreateDbContextAsync();
 
-        return await GetOrdersWithDetails()
-            .AsNoTracking()
+        DateTime exclusiveEndDate = endDate.Date.AddDays(1);
+
+        return await GetOrdersWithDetails(context)
             .Where(x =>
-                x.DateReceived >= start &&
-                x.DateReceived < endExclusive)
-            .OrderByDescending(x => x.DateReceived)
-            .ToListAsync();
-    }
-
-    public async Task<List<RepairOrder>> SearchAsync(string searchText)
-    {
-        if (string.IsNullOrWhiteSpace(searchText))
-            return await GetAllAsync();
-
-        searchText = searchText.Trim();
-
-        return await GetOrdersWithDetails()
-            .AsNoTracking()
-            .Where(x =>
-                x.Car.LicensePlate.Contains(searchText) ||
-                x.Client.LastName.Contains(searchText))
+                x.DateReceived >= startDate.Date &&
+                x.DateReceived < exclusiveEndDate)
             .OrderByDescending(x => x.DateReceived)
             .ToListAsync();
     }
 
     public async Task AddAsync(RepairOrder order)
     {
+        ArgumentNullException.ThrowIfNull(order);
+
+        await using var context = await _contextFactory.CreateDbContextAsync();
+
         await context.RepairOrders.AddAsync(order);
         await context.SaveChangesAsync();
     }
 
     public async Task UpdateAsync(RepairOrder order)
     {
-        context.Entry(order).State = EntityState.Modified;
+        ArgumentNullException.ThrowIfNull(order);
+
+        await using var context = await _contextFactory.CreateDbContextAsync();
+
+        context.RepairOrders.Update(order);
         await context.SaveChangesAsync();
     }
 
     public async Task DeleteAsync(int id)
     {
+        await using var context = await _contextFactory.CreateDbContextAsync();
+
         var order = await context.RepairOrders.FindAsync(id);
 
         if (order is null)
@@ -98,5 +90,34 @@ public class RepairOrderRepository(AppDbContext context)
 
         context.RepairOrders.Remove(order);
         await context.SaveChangesAsync();
+    }
+
+    private static IQueryable<RepairOrder> GetOrdersWithDetails(
+        AppDbContext context)
+    {
+        return context.RepairOrders
+            .AsNoTracking()
+            .Include(x => x.Client)
+            .Include(x => x.Car)
+            .Include(x => x.Master)
+            .Include(x => x.OrderServices)
+                .ThenInclude(x => x.Service);
+    }
+
+    public async Task<List<RepairOrder>> SearchAsync(string searchTerm)
+    {
+        await using var context = await _contextFactory.CreateDbContextAsync();
+
+        if (string.IsNullOrWhiteSpace(searchTerm))
+            return await GetAllAsync();
+
+        searchTerm = searchTerm.Trim();
+
+        return await GetOrdersWithDetails(context)
+            .Where(x =>
+                x.Car.LicensePlate.Contains(searchTerm) ||
+                x.Client.LastName.Contains(searchTerm))
+            .OrderByDescending(x => x.DateReceived)
+            .ToListAsync();
     }
 }

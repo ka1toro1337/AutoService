@@ -9,12 +9,11 @@ namespace AutoService.Data.DependencyInjection;
 
 public static class DataServiceCollectionExtensions
 {
-    public static IServiceCollection AddData(
-        this IServiceCollection services)
+    public static IServiceCollection AddData(this IServiceCollection services)
     {
         string databasePath = DatabasePath.GetDatabasePath();
 
-        services.AddDbContext<AppDbContext>(options =>
+        services.AddDbContextFactory<AppDbContext>(options =>
         {
             options.UseSqlite($"Data Source={databasePath}");
         });
