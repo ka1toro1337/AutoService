@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AutoService.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0a69d0090dc5596fb2b835433cb706cb0a9ae182")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c1030aa381d7f1bcac7058572a06b7d8e68a418c")]
 [assembly: System.Reflection.AssemblyProductAttribute("AutoService.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AutoService.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
