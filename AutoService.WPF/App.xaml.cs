@@ -1,5 +1,5 @@
-﻿
-using AutoService.Core.Services.DependencyInjection;
+﻿using AutoService.Core.Services.DependencyInjection;
+using AutoService.Data.Context;
 using AutoService.Data.DependencyInjection;
 using AutoService.WPF.Services.Dialogs;
 using AutoService.WPF.Services.Navigation;
@@ -12,6 +12,7 @@ using AutoService.WPF.ViewModels.Masters;
 using AutoService.WPF.ViewModels.RepairOrders;
 using AutoService.WPF.ViewModels.Services;
 using AutoService.WPF.ViewModels.Reports;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 
@@ -50,6 +51,30 @@ public partial class App : Application
 
         _serviceProvider = services.BuildServiceProvider(
             validateScopes: true);
+
+        try
+        {
+            // Применяем миграции до запуска интерфейса.
+            var dbContextFactory = _serviceProvider
+                .GetRequiredService<IDbContextFactory<AppDbContext>>();
+
+            using var dbContext = dbContextFactory.CreateDbContext();
+
+            dbContext.Database.Migrate();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Не удалось инициализировать базу данных:\n\n{ex.Message}",
+                "Ошибка базы данных",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+
+            _serviceProvider.Dispose();
+            Shutdown();
+
+            return;
+        }
 
         _appScope = _serviceProvider.CreateScope();
 
