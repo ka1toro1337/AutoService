@@ -7,10 +7,11 @@ using AutoService.WPF.ViewModels.Base;
 using AutoService.WPF.ViewModels.Cars;
 using AutoService.WPF.ViewModels.Clients;
 using AutoService.WPF.ViewModels.Dashboard;
+using AutoService.WPF.ViewModels.Masters;
+using AutoService.WPF.ViewModels.RepairOrders;
+using AutoService.WPF.ViewModels.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
-using AutoService.WPF.ViewModels.Masters;
-using AutoService.WPF.ViewModels.Services;
 
 namespace AutoService.WPF;
 
@@ -36,6 +37,8 @@ public partial class App : Application
         services.AddTransient<CarsViewModel>();
         services.AddTransient<MastersViewModel>();
         services.AddTransient<ServicesViewModel>();
+        services.AddTransient<RepairOrdersViewModel>();
+        services.AddTransient<RepairOrdersViewModel>();
         services.AddScoped<MainWindow>();
 
         _serviceProvider = services.BuildServiceProvider(

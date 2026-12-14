@@ -103,6 +103,16 @@
                             FontSize="14"
                             Cursor="Hand"/>
 
+                    <Button Content="Заявки"
+                            Command="{Binding ShowRepairOrdersCommand}"
+                            Background="Transparent"
+                            Foreground="#CBD5E1"
+                            BorderThickness="0"
+                            HorizontalContentAlignment="Left"
+                            Padding="16,12"
+                            FontSize="14"
+                            Cursor="Hand"/>
+
                     <TextBlock Text="Отчёты"
                                Foreground="#94A3B8"
                                FontSize="13"
