@@ -8,48 +8,29 @@
         MinHeight="720"
         MinWidth="1280"
         WindowStartupLocation="CenterScreen"
-        Background="#F4F6F9">
+        Background="#F4F6F9"
+        Icon="/Resources/app.ico">
 
     <Window.Resources>
-
         <converters:NavigationKeyToBooleanConverter
             x:Key="NavigationKeyConverter"/>
 
-        <!-- Общий стиль кнопок навигации -->
         <Style x:Key="NavigationButtonStyle"
                TargetType="Button">
 
-            <Setter Property="Background"
-                    Value="Transparent"/>
-
-            <Setter Property="Foreground"
-                    Value="#CBD5E1"/>
-
-            <Setter Property="BorderThickness"
-                    Value="0"/>
-
-            <Setter Property="HorizontalContentAlignment"
-                    Value="Left"/>
-
-            <Setter Property="VerticalContentAlignment"
-                    Value="Center"/>
-
-            <Setter Property="Padding"
-                    Value="16,12"/>
-
-            <Setter Property="FontSize"
-                    Value="14"/>
-
-            <Setter Property="Cursor"
-                    Value="Hand"/>
-
-            <Setter Property="Margin"
-                    Value="0,2,0,2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,2,0,2"/>
 
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-
                         <Border x:Name="ButtonBorder"
                                 Background="{TemplateBinding Background}"
                                 CornerRadius="6"
@@ -58,72 +39,51 @@
                             <ContentPresenter
                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
-
                         </Border>
 
                         <ControlTemplate.Triggers>
-
-                            <!-- Наведение -->
-                            <Trigger Property="IsMouseOver"
-                                     Value="True">
+                            <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="ButtonBorder"
                                         Property="Background"
                                         Value="#334155"/>
                             </Trigger>
 
-                            <!-- Нажатие -->
-                            <Trigger Property="IsPressed"
-                                     Value="True">
+                            <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="ButtonBorder"
                                         Property="Background"
                                         Value="#475569"/>
                             </Trigger>
 
-                            <!-- Активный раздел -->
                             <DataTrigger Value="True">
-
                                 <DataTrigger.Binding>
                                     <MultiBinding Converter="{StaticResource NavigationKeyConverter}">
-
                                         <Binding Path="DataContext.ActiveNavigationKey"
                                                  RelativeSource="{RelativeSource AncestorType={x:Type Window}}"/>
-
                                         <Binding Path="Tag"
                                                  RelativeSource="{RelativeSource TemplatedParent}"/>
-
                                     </MultiBinding>
                                 </DataTrigger.Binding>
 
                                 <Setter TargetName="ButtonBorder"
                                         Property="Background"
                                         Value="#334155"/>
-
-                                <Setter Property="Foreground"
-                                        Value="White"/>
-
+                                <Setter Property="Foreground" Value="White"/>
                             </DataTrigger>
-
                         </ControlTemplate.Triggers>
-
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-
         </Style>
-
     </Window.Resources>
 
     <Grid>
-
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="240"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- Боковая панель -->
-        <Border Grid.Column="0"
-                Background="#1E293B">
-
+        <Border Grid.Column="0" Background="#1E293B">
             <DockPanel LastChildFill="True">
 
                 <!-- Название приложения -->
@@ -139,25 +99,6 @@
                                Foreground="#94A3B8"
                                FontSize="12"
                                Margin="0,6,0,0"/>
-
-                </StackPanel>
-
-                <!-- Нижняя часть -->
-                <StackPanel DockPanel.Dock="Bottom"
-                            Margin="20,20">
-
-                    <Separator Background="#475569"/>
-
-                    <TextBlock Text="АвтоСервис"
-                               Foreground="#94A3B8"
-                               FontSize="12"
-                               Margin="0,15,0,0"/>
-
-                    <TextBlock Text="Версия 1.0"
-                               Foreground="#64748B"
-                               FontSize="11"
-                               Margin="0,4,0,0"/>
-
                 </StackPanel>
 
                 <!-- Навигация -->
@@ -218,48 +159,14 @@
                                 Tag="Reports"
                                 Command="{Binding ShowReportsCommand}"
                                 Style="{StaticResource NavigationButtonStyle}"/>
-
                     </StackPanel>
-
                 </ScrollViewer>
-
             </DockPanel>
-
         </Border>
 
-        <!-- Рабочая область -->
-        <Grid Grid.Column="1">
-
-            <Grid.RowDefinitions>
-                <RowDefinition Height="65"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <!-- Верхняя панель -->
-            <Border Grid.Row="0"
-                    Background="White"
-                    BorderBrush="#E2E8F0"
-                    BorderThickness="0,0,0,1">
-
-                <Grid Margin="25,0">
-
-                    <TextBlock Text="Рабочая область"
-                               VerticalAlignment="Center"
-                               FontSize="16"
-                               FontWeight="SemiBold"
-                               Foreground="#334155"/>
-
-                </Grid>
-
-            </Border>
-
-            <!-- Контент -->
-            <ContentControl Grid.Row="1"
-                            Content="{Binding CurrentViewModel}"
-                            Margin="25"/>
-
-        </Grid>
-
+        <!-- Основная область: без дополнительной верхней панели -->
+        <ContentControl Grid.Column="1"
+                        Content="{Binding CurrentViewModel}"
+                        Margin="25"/>
     </Grid>
-
 </Window>
