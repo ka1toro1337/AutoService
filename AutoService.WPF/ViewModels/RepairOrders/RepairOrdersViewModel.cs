@@ -73,6 +73,7 @@ public partial class RepairOrdersViewModel : ViewModelBase
         SelectedStatusFilter = StatusOptions[0];
     }
 
+    // Первоначальная загрузка и обновление списка
     [RelayCommand]
     private async Task LoadOrdersAsync()
     {
@@ -86,27 +87,48 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
             List<RepairOrder> orders;
 
+            // Сначала получаем данные с учётом поиска
             if (!string.IsNullOrWhiteSpace(SearchText))
             {
-                orders = await _orderService.SearchAsync(SearchText);
+                orders = await _orderService.SearchAsync(SearchText.Trim());
             }
-            else if (SelectedStatusFilter?.Status is OrderStatus status)
+            // Если поиск не задан, используем фильтр периода
+            else if (StartDate.HasValue && EndDate.HasValue)
             {
-                orders = await _orderService.GetByStatusAsync(status);
+                orders = await _orderService.GetByPeriodAsync(
+                    StartDate.Value.Date,
+                    EndDate.Value.Date);
             }
+            // Иначе загружаем все заявки
             else
             {
                 orders = await _orderService.GetAllAsync();
             }
 
-            if (SelectedStatusFilter?.Status is OrderStatus selectedStatus)
+            // Дополнительно применяем фильтр периода.
+            // Это позволяет совмещать поиск и период.
+            if (StartDate.HasValue && EndDate.HasValue)
+            {
+                DateTime start = StartDate.Value.Date;
+                DateTime end = EndDate.Value.Date;
+
+                orders = orders
+                    .Where(x =>
+                        x.DateReceived.Date >= start &&
+                        x.DateReceived.Date <= end)
+                    .ToList();
+            }
+
+            // Применяем фильтр по статусу
+            if (SelectedStatusFilter?.Status is OrderStatus status)
             {
                 orders = orders
-                    .Where(x => x.Status == selectedStatus)
+                    .Where(x => x.Status == status)
                     .ToList();
             }
 
             Orders = new ObservableCollection<RepairOrder>(orders);
+            SelectedOrder = null;
         }
         catch (Exception ex)
         {
@@ -203,6 +225,7 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
             window.ShowDialog();
 
+            // Обновляем список после закрытия окна
             await LoadOrdersAsync();
         }
         catch (Exception ex)
@@ -244,6 +267,7 @@ public partial class RepairOrdersViewModel : ViewModelBase
         try
         {
             await _orderService.DeleteAsync(SelectedOrder.Id);
+
             await LoadOrdersAsync();
         }
         catch (Exception ex)
@@ -253,7 +277,6 @@ public partial class RepairOrdersViewModel : ViewModelBase
                 "Ошибка удаления заявки");
         }
     }
-
 
     [RelayCommand]
     private async Task ChangeStatusAsync()
@@ -337,36 +360,8 @@ public partial class RepairOrdersViewModel : ViewModelBase
             return;
         }
 
-        try
-        {
-            IsLoading = true;
-            ErrorMessage = string.Empty;
-
-            var orders = await _orderService.GetByPeriodAsync(
-                StartDate.Value,
-                EndDate.Value);
-
-            if (SelectedStatusFilter?.Status is OrderStatus status)
-            {
-                orders = orders
-                    .Where(x => x.Status == status)
-                    .ToList();
-            }
-
-            Orders = new ObservableCollection<RepairOrder>(orders);
-        }
-        catch (Exception ex)
-        {
-            _dialogService.ShowError(
-                ex.Message,
-                "Ошибка фильтрации");
-        }
-        finally
-        {
-            IsLoading = false;
-        }
+        await LoadOrdersAsync();
     }
-
 }
 
 public record StatusFilterOption(

@@ -4,11 +4,11 @@ using AutoService.WPF.ViewModels.Cars;
 using AutoService.WPF.ViewModels.Clients;
 using AutoService.WPF.ViewModels.Dashboard;
 using AutoService.WPF.ViewModels.Masters;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using AutoService.WPF.ViewModels.Services;
 using AutoService.WPF.ViewModels.RepairOrders;
 using AutoService.WPF.ViewModels.Reports;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AutoService.WPF.ViewModels.Base;
 
@@ -22,6 +22,9 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private ViewModelBase? _currentViewModel;
 
+    [ObservableProperty]
+    private string _activeNavigationKey = "Dashboard";
+
     public MainViewModel(INavigationService navigationService)
     {
         _navigationService = navigationService;
@@ -34,6 +37,18 @@ public partial class MainViewModel : ViewModelBase
     private void OnNavigated(ViewModelBase viewModel)
     {
         CurrentViewModel = viewModel;
+
+        ActiveNavigationKey = viewModel switch
+        {
+            DashboardViewModel => "Dashboard",
+            ClientsViewModel => "Clients",
+            CarsViewModel => "Cars",
+            MastersViewModel => "Masters",
+            ServicesViewModel => "Services",
+            RepairOrdersViewModel => "RepairOrders",
+            ReportViewModel => "Reports",
+            _ => string.Empty
+        };
     }
 
     [RelayCommand]
