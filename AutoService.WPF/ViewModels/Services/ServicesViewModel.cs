@@ -49,10 +49,11 @@ public partial class ServicesViewModel : ViewModelBase
             var services = await _serviceService.GetAllAsync();
 
             Services = new ObservableCollection<Service>(services);
+            SelectedService = null;
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            ErrorMessage = $"Не удалось загрузить услуги: {ex.Message}";
             _dialogService.ShowError(
                 ex.Message,
                 "Ошибка загрузки услуг");
@@ -67,13 +68,13 @@ public partial class ServicesViewModel : ViewModelBase
     private async Task AddServiceAsync()
     {
         var viewModel = new ServiceEditViewModel(_serviceService);
-        var window = new ServiceEditWindow(viewModel);
 
-        window.Owner = System.Windows.Application.Current.MainWindow;
+        var window = new ServiceEditWindow(viewModel)
+        {
+            Owner = System.Windows.Application.Current.MainWindow
+        };
 
-        bool? result = window.ShowDialog();
-
-        if (result == true)
+        if (window.ShowDialog() == true)
             await LoadServicesAsync();
     }
 
@@ -89,18 +90,35 @@ public partial class ServicesViewModel : ViewModelBase
             return;
         }
 
-        var viewModel = new ServiceEditViewModel(
-            _serviceService,
-            SelectedService);
+        try
+        {
+            var service = await _serviceService.GetByIdAsync(
+                SelectedService.Id);
 
-        var window = new ServiceEditWindow(viewModel);
+            if (service is null)
+            {
+                ErrorMessage = "Услуга не найдена.";
+                return;
+            }
 
-        window.Owner = System.Windows.Application.Current.MainWindow;
+            var viewModel = new ServiceEditViewModel(
+                _serviceService,
+                service);
 
-        bool? result = window.ShowDialog();
+            var window = new ServiceEditWindow(viewModel)
+            {
+                Owner = System.Windows.Application.Current.MainWindow
+            };
 
-        if (result == true)
-            await LoadServicesAsync();
+            if (window.ShowDialog() == true)
+                await LoadServicesAsync();
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowError(
+                ex.Message,
+                "Ошибка открытия услуги");
+        }
     }
 
     [RelayCommand]
@@ -125,6 +143,8 @@ public partial class ServicesViewModel : ViewModelBase
         try
         {
             await _serviceService.DeleteAsync(SelectedService.Id);
+
+            SelectedService = null;
 
             await LoadServicesAsync();
         }

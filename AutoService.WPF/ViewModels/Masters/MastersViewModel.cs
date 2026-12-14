@@ -16,6 +16,8 @@ public partial class MastersViewModel : ViewModelBase
     private readonly IMasterService _masterService;
     private readonly IDialogService _dialogService;
 
+    private bool _hasLoaded;
+
     public ObservableCollection<Master> Masters { get; } = new();
 
     [ObservableProperty]
@@ -49,6 +51,7 @@ public partial class MastersViewModel : ViewModelBase
             var masters = await _masterService.GetAllAsync();
 
             UpdateMasters(masters);
+            _hasLoaded = true;
         }
         catch (Exception ex)
         {

@@ -17,6 +17,8 @@ public partial class CarsViewModel : ViewModelBase
     private readonly IClientService _clientService;
     private readonly IDialogService _dialogService;
 
+    private bool _hasLoaded;
+
     public ObservableCollection<Car> Cars { get; } = new();
 
     [ObservableProperty]
@@ -44,7 +46,7 @@ public partial class CarsViewModel : ViewModelBase
     [RelayCommand]
     private async Task LoadCarsAsync()
     {
-        if (IsLoading)
+        if (IsLoading || _hasLoaded)
             return;
 
         try
@@ -55,6 +57,7 @@ public partial class CarsViewModel : ViewModelBase
             var cars = await _carService.GetAllAsync();
 
             UpdateCars(cars);
+            _hasLoaded = true;
         }
         catch (Exception ex)
         {
@@ -82,6 +85,7 @@ public partial class CarsViewModel : ViewModelBase
                 : await _carService.SearchByLicensePlateAsync(SearchText.Trim());
 
             UpdateCars(cars);
+            _hasLoaded = true;
         }
         catch (Exception ex)
         {

@@ -16,6 +16,8 @@ public partial class ClientsViewModel : ViewModelBase
     private readonly IClientService _clientService;
     private readonly IDialogService _dialogService;
 
+    private bool _hasLoaded;
+
     public ObservableCollection<Client> Clients { get; } = new();
 
     [ObservableProperty]
@@ -41,7 +43,7 @@ public partial class ClientsViewModel : ViewModelBase
     [RelayCommand]
     private async Task LoadClientsAsync()
     {
-        if (IsLoading)
+        if (IsLoading || _hasLoaded)
             return;
 
         try
@@ -52,6 +54,7 @@ public partial class ClientsViewModel : ViewModelBase
             var clients = await _clientService.GetAllAsync();
 
             UpdateClients(clients);
+            _hasLoaded = true;
         }
         catch (Exception ex)
         {
@@ -79,6 +82,7 @@ public partial class ClientsViewModel : ViewModelBase
                 : await _clientService.SearchAsync(SearchText.Trim());
 
             UpdateClients(clients);
+            _hasLoaded = true;
         }
         catch (Exception ex)
         {
@@ -94,6 +98,7 @@ public partial class ClientsViewModel : ViewModelBase
     private async Task AddClientAsync()
     {
         var viewModel = new ClientEditViewModel(_clientService);
+
         var window = new ClientEditWindow(viewModel)
         {
             Owner = Application.Current.MainWindow
@@ -109,22 +114,30 @@ public partial class ClientsViewModel : ViewModelBase
         if (SelectedClient is null)
             return;
 
-        var client = await _clientService.GetByIdAsync(SelectedClient.Id);
-
-        if (client is null)
+        try
         {
-            ErrorMessage = "Клиент не найден.";
-            return;
+            var client = await _clientService.GetByIdAsync(SelectedClient.Id);
+
+            if (client is null)
+            {
+                ErrorMessage = "Клиент не найден.";
+                return;
+            }
+
+            var viewModel = new ClientEditViewModel(_clientService, client);
+
+            var window = new ClientEditWindow(viewModel)
+            {
+                Owner = Application.Current.MainWindow
+            };
+
+            if (window.ShowDialog() == true)
+                await SearchClientsAsync();
         }
-
-        var viewModel = new ClientEditViewModel(_clientService, client);
-        var window = new ClientEditWindow(viewModel)
+        catch (Exception ex)
         {
-            Owner = Application.Current.MainWindow
-        };
-
-        if (window.ShowDialog() == true)
-            await SearchClientsAsync();
+            ErrorMessage = $"Не удалось открыть клиента: {ex.Message}";
+        }
     }
 
     [RelayCommand]
