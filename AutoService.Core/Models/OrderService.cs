@@ -19,4 +19,6 @@ public class OrderService
 
     // Цена на момент добавления услуги в заявку
     public decimal PriceAtCreation { get; set; }
+
+    public decimal LineTotal => PriceAtCreation * Quantity;
 }

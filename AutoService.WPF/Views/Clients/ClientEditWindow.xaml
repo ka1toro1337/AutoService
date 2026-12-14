@@ -1,0 +1,72 @@
+﻿<Window x:Class="AutoService.WPF.Views.Clients.ClientEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Данные клиента"
+        Width="450"
+        Height="510"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="#F4F6F9">
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{Binding IsEditMode,
+                          StringFormat=Редактирование клиента}"
+                   FontSize="23"
+                   FontWeight="Bold"
+                   Foreground="#263445"
+                   Margin="0,0,0,20"/>
+
+        <StackPanel Grid.Row="1">
+
+            <TextBlock Text="Фамилия"/>
+            <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,5,0,12"
+                     Padding="8"/>
+
+            <TextBlock Text="Имя"/>
+            <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,5,0,12"
+                     Padding="8"/>
+
+            <TextBlock Text="Отчество"/>
+            <TextBox Text="{Binding Patronymic, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,5,0,12"
+                     Padding="8"/>
+
+            <TextBlock Text="Телефон"/>
+            <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,5,0,12"
+                     Padding="8"/>
+
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="#DC2626"
+                       TextWrapping="Wrap"
+                       Margin="0,5,0,0"/>
+
+        </StackPanel>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+
+            <Button Content="Отмена"
+                    Command="{Binding CancelCommand}"
+                    Padding="18,9"
+                    Margin="0,0,10,0"/>
+
+            <Button Content="Сохранить"
+                    Command="{Binding SaveCommand}"
+                    Padding="18,9"
+                    Background="#2563EB"
+                    Foreground="White"
+                    BorderThickness="0"/>
+
+        </StackPanel>
+    </Grid>
+</Window>

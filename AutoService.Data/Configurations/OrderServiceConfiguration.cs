@@ -40,5 +40,7 @@ public class OrderServiceConfiguration
             .WithMany(x => x.OrderServices)
             .HasForeignKey(x => x.ServiceId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Ignore(x => x.LineTotal);
     }
 }
