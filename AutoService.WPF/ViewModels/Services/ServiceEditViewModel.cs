@@ -1,17 +1,18 @@
 ﻿
 using AutoService.Core.Models;
 using AutoService.Core.Services.Interfaces;
+using AutoService.WPF.Services.Notifications;
 using AutoService.WPF.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Globalization;
-using System.Xml.Linq;
 
 namespace AutoService.WPF.ViewModels.Services;
 
 public partial class ServiceEditViewModel : ViewModelBase
 {
     private readonly IServiceService _serviceService;
+    private readonly INotificationService _notificationService;
     private readonly Service? _originalService;
 
     [ObservableProperty]
@@ -31,14 +32,18 @@ public partial class ServiceEditViewModel : ViewModelBase
 
     public event Action<bool>? CloseRequested;
 
-    public ServiceEditViewModel(IServiceService serviceService)
+    public ServiceEditViewModel(
+        IServiceService serviceService,
+        INotificationService notificationService)
     {
         _serviceService = serviceService;
+        _notificationService = notificationService;
     }
 
     public ServiceEditViewModel(
         IServiceService serviceService,
-        Service service) : this(serviceService)
+        INotificationService notificationService,
+        Service service) : this(serviceService, notificationService)
     {
         _originalService = service;
 
@@ -81,17 +86,24 @@ public partial class ServiceEditViewModel : ViewModelBase
             if (_originalService is null)
             {
                 await _serviceService.AddAsync(service);
+
+                _notificationService.ShowSuccess(
+                    "Услуга успешно добавлена.");
             }
             else
             {
                 await _serviceService.UpdateAsync(service);
+
+                _notificationService.ShowSuccess(
+                    "Данные услуги успешно обновлены.");
             }
 
             CloseRequested?.Invoke(true);
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            _notificationService.ShowError(
+                $"Не удалось сохранить услугу: {ex.Message}");
         }
     }
 

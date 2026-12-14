@@ -1,10 +1,12 @@
 ﻿
-using System.Collections.ObjectModel;
+using AutoService.Core.Enums;
 using AutoService.Core.Models;
 using AutoService.Core.Services.Interfaces;
+using AutoService.WPF.Services.Notifications;
 using AutoService.WPF.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Collections.ObjectModel;
 
 namespace AutoService.WPF.ViewModels.RepairOrders;
 
@@ -15,9 +17,11 @@ public partial class RepairOrderEditViewModel : ViewModelBase
     private readonly ICarService _carService;
     private readonly IMasterService _masterService;
     private readonly IServiceService _serviceService;
+    private readonly INotificationService _notificationService;
 
     private readonly int? _orderId;
     private bool _isInitializing;
+    private int _carLoadingVersion;
 
     public bool IsEditMode => _orderId.HasValue;
 
@@ -57,6 +61,9 @@ public partial class RepairOrderEditViewModel : ViewModelBase
     [ObservableProperty]
     private string _errorMessage = string.Empty;
 
+    [ObservableProperty]
+    private bool _isLoadingCars;
+
     public event Action? CloseRequested;
 
     public RepairOrderEditViewModel(
@@ -65,6 +72,7 @@ public partial class RepairOrderEditViewModel : ViewModelBase
         ICarService carService,
         IMasterService masterService,
         IServiceService serviceService,
+        INotificationService notificationService,
         RepairOrder? order = null)
     {
         _orderService = orderService;
@@ -72,6 +80,7 @@ public partial class RepairOrderEditViewModel : ViewModelBase
         _carService = carService;
         _masterService = masterService;
         _serviceService = serviceService;
+        _notificationService = notificationService;
 
         _orderId = order?.Id;
     }
@@ -112,11 +121,9 @@ public partial class RepairOrderEditViewModel : ViewModelBase
                     x => x.Id == order.ClientId);
 
                 if (SelectedClient is null)
-                    throw new InvalidOperationException(
-                        "Клиент заявки не найден.");
+                    throw new InvalidOperationException("Клиент заявки не найден.");
 
-                var cars = await _carService.GetByClientIdAsync(
-                    SelectedClient.Id);
+                var cars = await _carService.GetByClientIdAsync(SelectedClient.Id);
 
                 foreach (var car in cars)
                     Cars.Add(car);
@@ -138,13 +145,14 @@ public partial class RepairOrderEditViewModel : ViewModelBase
                     });
                 }
             }
-
-            _isInitializing = false;
         }
         catch (Exception ex)
         {
-            _isInitializing = false;
             ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            _isInitializing = false;
         }
     }
 
@@ -158,6 +166,8 @@ public partial class RepairOrderEditViewModel : ViewModelBase
 
     private async Task LoadCarsAsync(Client? client)
     {
+        int loadingVersion = ++_carLoadingVersion;
+
         Cars.Clear();
         SelectedCar = null;
 
@@ -166,14 +176,34 @@ public partial class RepairOrderEditViewModel : ViewModelBase
 
         try
         {
+            IsLoadingCars = true;
+
             var cars = await _carService.GetByClientIdAsync(client.Id);
+
+            if (loadingVersion != _carLoadingVersion)
+                return;
 
             foreach (var car in cars)
                 Cars.Add(car);
+
+            if (Cars.Count == 0)
+            {
+                _notificationService.ShowInfo(
+                    "У выбранного клиента пока нет автомобилей.");
+            }
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            if (loadingVersion == _carLoadingVersion)
+            {
+                _notificationService.ShowError(
+                    $"Не удалось загрузить автомобили: {ex.Message}");
+            }
+        }
+        finally
+        {
+            if (loadingVersion == _carLoadingVersion)
+                IsLoadingCars = false;
         }
     }
 
@@ -194,8 +224,7 @@ public partial class RepairOrderEditViewModel : ViewModelBase
             return;
         }
 
-        if (OrderServices.Any(
-            x => x.ServiceId == SelectedService.Id))
+        if (OrderServices.Any(x => x.ServiceId == SelectedService.Id))
         {
             ErrorMessage = "Эта услуга уже добавлена в заявку.";
             return;
@@ -216,6 +245,8 @@ public partial class RepairOrderEditViewModel : ViewModelBase
     [RelayCommand]
     private void RemoveService()
     {
+        ErrorMessage = string.Empty;
+
         if (SelectedOrderService is null)
         {
             ErrorMessage = "Выберите услугу для удаления.";
@@ -231,59 +262,80 @@ public partial class RepairOrderEditViewModel : ViewModelBase
     {
         ErrorMessage = string.Empty;
 
+        if (SelectedClient is null)
+        {
+            ErrorMessage = "Выберите клиента.";
+            return;
+        }
+
+        if (SelectedCar is null)
+        {
+            ErrorMessage = "Выберите автомобиль.";
+            return;
+        }
+
+        if (SelectedCar.ClientId != SelectedClient.Id)
+        {
+            ErrorMessage = "Выбранный автомобиль не принадлежит этому клиенту.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(FaultDescription))
+        {
+            ErrorMessage = "Укажите описание неисправности.";
+            return;
+        }
+
         try
         {
-            if (SelectedClient is null)
-                throw new InvalidOperationException(
-                    "Выберите клиента.");
+            OrderStatus status = OrderStatus.New;
 
-            if (SelectedCar is null)
-                throw new InvalidOperationException(
-                    "Выберите автомобиль.");
+            if (_orderId.HasValue)
+            {
+                var existingOrder = await _orderService.GetByIdAsync(_orderId.Value);
 
-            if (SelectedCar.ClientId != SelectedClient.Id)
-                throw new InvalidOperationException(
-                    "Выбранный автомобиль не принадлежит этому клиенту.");
+                if (existingOrder is null)
+                    throw new InvalidOperationException("Заявка не найдена.");
 
-            if (string.IsNullOrWhiteSpace(FaultDescription))
-                throw new InvalidOperationException(
-                    "Укажите описание неисправности.");
+                status = existingOrder.Status;
+            }
 
             var order = new RepairOrder
             {
                 Id = _orderId ?? 0,
                 DateReceived = DateReceived,
                 FaultDescription = FaultDescription.Trim(),
-
                 ClientId = SelectedClient.Id,
                 CarId = SelectedCar.Id,
                 MasterId = SelectedMaster?.Id,
+                Status = status,
 
-                Status = _orderId.HasValue
-                    ? (await _orderService.GetByIdAsync(_orderId.Value))!.Status
-                    : AutoService.Core.Enums.OrderStatus.New,
-
-                OrderServices = OrderServices
-                    .Select(x => new OrderService
-                    {
-                        ServiceId = x.ServiceId,
-                        Quantity = x.Quantity,
-                        PriceAtCreation = x.PriceAtCreation,
-                        Service = x.Service
-                    })
-                    .ToList()
+                OrderServices = OrderServices.Select(x => new OrderService
+                {
+                    ServiceId = x.ServiceId,
+                    Quantity = x.Quantity,
+                    PriceAtCreation = x.PriceAtCreation,
+                    Service = x.Service
+                }).ToList()
             };
 
             if (IsEditMode)
+            {
                 await _orderService.UpdateAsync(order);
+                _notificationService.ShowSuccess("Заявка успешно обновлена.");
+            }
             else
+            {
                 await _orderService.AddAsync(order);
+                _notificationService.ShowSuccess("Заявка успешно создана.");
+            }
 
             CloseRequested?.Invoke();
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            _notificationService.ShowError(
+                $"Не удалось сохранить заявку: {ex.Message}");
         }
     }
 }

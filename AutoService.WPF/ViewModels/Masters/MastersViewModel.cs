@@ -2,6 +2,7 @@
 using AutoService.Core.Models;
 using AutoService.Core.Services.Interfaces;
 using AutoService.WPF.Services.Dialogs;
+using AutoService.WPF.Services.Notifications;
 using AutoService.WPF.ViewModels.Base;
 using AutoService.WPF.Views.Masters;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -15,6 +16,7 @@ public partial class MastersViewModel : ViewModelBase
 {
     private readonly IMasterService _masterService;
     private readonly IDialogService _dialogService;
+    private readonly INotificationService _notificationService;
 
     private bool _hasLoaded;
 
@@ -31,16 +33,34 @@ public partial class MastersViewModel : ViewModelBase
 
     public MastersViewModel(
         IMasterService masterService,
-        IDialogService dialogService)
+        IDialogService dialogService,
+        INotificationService notificationService)
     {
         _masterService = masterService;
         _dialogService = dialogService;
+        _notificationService = notificationService;
+    }
+
+    partial void OnSelectedMasterChanged(Master? value)
+    {
+        EditMasterCommand.NotifyCanExecuteChanged();
+        DeleteMasterCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanEditMaster()
+    {
+        return SelectedMaster is not null;
+    }
+
+    private bool CanDeleteMaster()
+    {
+        return SelectedMaster is not null;
     }
 
     [RelayCommand]
     private async Task LoadMastersAsync()
     {
-        if (IsLoading)
+        if (IsLoading || _hasLoaded)
             return;
 
         try
@@ -55,7 +75,8 @@ public partial class MastersViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Не удалось загрузить мастеров: {ex.Message}";
+            _notificationService.ShowError(
+                $"Не удалось загрузить мастеров: {ex.Message}");
         }
         finally
         {
@@ -66,7 +87,9 @@ public partial class MastersViewModel : ViewModelBase
     [RelayCommand]
     private async Task AddMasterAsync()
     {
-        var viewModel = new MasterEditViewModel(_masterService);
+        var viewModel = new MasterEditViewModel(
+            _masterService,
+            _notificationService);
 
         var window = new MasterEditWindow(viewModel)
         {
@@ -77,7 +100,7 @@ public partial class MastersViewModel : ViewModelBase
             await LoadMastersAsync();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditMaster))]
     private async Task EditMasterAsync()
     {
         if (SelectedMaster is null)
@@ -90,12 +113,15 @@ public partial class MastersViewModel : ViewModelBase
 
             if (master is null)
             {
-                ErrorMessage = "Мастер не найден.";
+                _notificationService.ShowWarning(
+                    "Мастер не найден.");
+
                 return;
             }
 
             var viewModel = new MasterEditViewModel(
                 _masterService,
+                _notificationService,
                 master);
 
             var window = new MasterEditWindow(viewModel)
@@ -108,18 +134,20 @@ public partial class MastersViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Не удалось открыть мастера: {ex.Message}";
+            _notificationService.ShowError(
+                $"Не удалось открыть мастера: {ex.Message}");
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanDeleteMaster))]
     private async Task DeleteMasterAsync()
     {
         if (SelectedMaster is null)
             return;
 
         bool confirmed = _dialogService.Confirm(
-            $"Удалить мастера {SelectedMaster.LastName} {SelectedMaster.FirstName}?",
+            $"Удалить мастера {SelectedMaster.LastName} " +
+            $"{SelectedMaster.FirstName}?",
             "Подтверждение удаления");
 
         if (!confirmed)
@@ -131,13 +159,15 @@ public partial class MastersViewModel : ViewModelBase
 
             SelectedMaster = null;
 
+            _notificationService.ShowSuccess(
+                "Мастер успешно удалён.");
+
             await LoadMastersAsync();
         }
         catch (Exception ex)
         {
-            _dialogService.ShowError(
-                ex.Message,
-                "Ошибка удаления мастера");
+            _notificationService.ShowError(
+                $"Не удалось удалить мастера: {ex.Message}");
         }
     }
 

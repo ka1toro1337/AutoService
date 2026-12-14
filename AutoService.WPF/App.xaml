@@ -21,7 +21,9 @@
              xmlns:repairOrderViews="clr-namespace:AutoService.WPF.Views.RepairOrders"
 
              xmlns:reports="clr-namespace:AutoService.WPF.ViewModels.Reports"
-             xmlns:reportViews="clr-namespace:AutoService.WPF.Views.Reports">
+             xmlns:reportViews="clr-namespace:AutoService.WPF.Views.Reports"
+             
+             xmlns:converters="clr-namespace:AutoService.WPF.Converters">
 
     <Application.Resources>
 
@@ -68,6 +70,8 @@
             <DataTemplate DataType="{x:Type reports:ReportViewModel}">
                 <reportViews:ReportView/>
             </DataTemplate>
+
+            <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
 
         </ResourceDictionary>
 

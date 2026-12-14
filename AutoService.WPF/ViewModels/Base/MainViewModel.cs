@@ -1,5 +1,6 @@
 ﻿
 using AutoService.WPF.Services.Navigation;
+using AutoService.WPF.Services.Notifications;
 using AutoService.WPF.ViewModels.Cars;
 using AutoService.WPF.ViewModels.Clients;
 using AutoService.WPF.ViewModels.Dashboard;
@@ -9,12 +10,14 @@ using AutoService.WPF.ViewModels.RepairOrders;
 using AutoService.WPF.ViewModels.Reports;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Collections.ObjectModel;
 
 namespace AutoService.WPF.ViewModels.Base;
 
 public partial class MainViewModel : ViewModelBase
 {
     private readonly INavigationService _navigationService;
+    private readonly INotificationService _notificationService;
 
     [ObservableProperty]
     private string _windowTitle = "АвтоСервис";
@@ -25,9 +28,15 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private string _activeNavigationKey = "Dashboard";
 
-    public MainViewModel(INavigationService navigationService)
+    public ObservableCollection<NotificationItem> Notifications =>
+        _notificationService.Notifications;
+
+    public MainViewModel(
+        INavigationService navigationService,
+        INotificationService notificationService)
     {
         _navigationService = navigationService;
+        _notificationService = notificationService;
 
         _navigationService.Navigated += OnNavigated;
 

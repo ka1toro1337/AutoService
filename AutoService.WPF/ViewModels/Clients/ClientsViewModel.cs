@@ -2,6 +2,7 @@
 using AutoService.Core.Models;
 using AutoService.Core.Services.Interfaces;
 using AutoService.WPF.Services.Dialogs;
+using AutoService.WPF.Services.Notifications;
 using AutoService.WPF.ViewModels.Base;
 using AutoService.WPF.Views.Clients;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -15,6 +16,7 @@ public partial class ClientsViewModel : ViewModelBase
 {
     private readonly IClientService _clientService;
     private readonly IDialogService _dialogService;
+    private readonly INotificationService _notificationService;
 
     private bool _hasLoaded;
 
@@ -34,10 +36,28 @@ public partial class ClientsViewModel : ViewModelBase
 
     public ClientsViewModel(
         IClientService clientService,
-        IDialogService dialogService)
+        IDialogService dialogService,
+        INotificationService notificationService)
     {
         _clientService = clientService;
         _dialogService = dialogService;
+        _notificationService = notificationService;
+    }
+
+    partial void OnSelectedClientChanged(Client? value)
+    {
+        EditClientCommand.NotifyCanExecuteChanged();
+        DeleteClientCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanEditClient()
+    {
+        return SelectedClient is not null;
+    }
+
+    private bool CanDeleteClient()
+    {
+        return SelectedClient is not null;
     }
 
     [RelayCommand]
@@ -59,6 +79,7 @@ public partial class ClientsViewModel : ViewModelBase
         catch (Exception ex)
         {
             ErrorMessage = $"Не удалось загрузить клиентов: {ex.Message}";
+            _notificationService.ShowError(ErrorMessage);
         }
         finally
         {
@@ -87,6 +108,7 @@ public partial class ClientsViewModel : ViewModelBase
         catch (Exception ex)
         {
             ErrorMessage = $"Ошибка поиска: {ex.Message}";
+            _notificationService.ShowError(ErrorMessage);
         }
         finally
         {
@@ -97,7 +119,9 @@ public partial class ClientsViewModel : ViewModelBase
     [RelayCommand]
     private async Task AddClientAsync()
     {
-        var viewModel = new ClientEditViewModel(_clientService);
+        var viewModel = new ClientEditViewModel(
+            _clientService,
+            _notificationService);
 
         var window = new ClientEditWindow(viewModel)
         {
@@ -108,7 +132,7 @@ public partial class ClientsViewModel : ViewModelBase
             await SearchClientsAsync();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditClient))]
     private async Task EditClientAsync()
     {
         if (SelectedClient is null)
@@ -121,10 +145,14 @@ public partial class ClientsViewModel : ViewModelBase
             if (client is null)
             {
                 ErrorMessage = "Клиент не найден.";
+                _notificationService.ShowWarning(ErrorMessage);
                 return;
             }
 
-            var viewModel = new ClientEditViewModel(_clientService, client);
+            var viewModel = new ClientEditViewModel(
+                _clientService,
+                _notificationService,
+                client);
 
             var window = new ClientEditWindow(viewModel)
             {
@@ -137,10 +165,11 @@ public partial class ClientsViewModel : ViewModelBase
         catch (Exception ex)
         {
             ErrorMessage = $"Не удалось открыть клиента: {ex.Message}";
+            _notificationService.ShowError(ErrorMessage);
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanDeleteClient))]
     private async Task DeleteClientAsync()
     {
         if (SelectedClient is null)
@@ -157,6 +186,9 @@ public partial class ClientsViewModel : ViewModelBase
         {
             await _clientService.DeleteAsync(SelectedClient.Id);
 
+            _notificationService.ShowSuccess(
+                "Клиент успешно удалён.");
+
             SelectedClient = null;
 
             await SearchClientsAsync();
@@ -166,6 +198,9 @@ public partial class ClientsViewModel : ViewModelBase
             _dialogService.ShowError(
                 ex.Message,
                 "Ошибка удаления клиента");
+
+            _notificationService.ShowError(
+                $"Не удалось удалить клиента: {ex.Message}");
         }
     }
 

@@ -1,6 +1,7 @@
 ﻿
 using AutoService.Core.Models;
 using AutoService.Core.Services.Interfaces;
+using AutoService.WPF.Services.Notifications;
 using AutoService.WPF.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,6 +11,7 @@ namespace AutoService.WPF.ViewModels.Clients;
 public partial class ClientEditViewModel : ViewModelBase
 {
     private readonly IClientService _clientService;
+    private readonly INotificationService _notificationService;
 
     private readonly Client? _originalClient;
 
@@ -32,14 +34,19 @@ public partial class ClientEditViewModel : ViewModelBase
 
     public event Action<bool>? CloseRequested;
 
-    public ClientEditViewModel(IClientService clientService)
+    public ClientEditViewModel(
+        IClientService clientService,
+        INotificationService notificationService)
     {
         _clientService = clientService;
+        _notificationService = notificationService;
     }
 
     public ClientEditViewModel(
         IClientService clientService,
-        Client client) : this(clientService)
+        INotificationService notificationService,
+        Client client)
+        : this(clientService, notificationService)
     {
         _originalClient = client;
 
@@ -77,6 +84,9 @@ public partial class ClientEditViewModel : ViewModelBase
                 };
 
                 await _clientService.AddAsync(client);
+
+                _notificationService.ShowSuccess(
+                    "Клиент успешно добавлен.");
             }
             else
             {
@@ -89,13 +99,17 @@ public partial class ClientEditViewModel : ViewModelBase
                 _originalClient.Phone = Phone.Trim();
 
                 await _clientService.UpdateAsync(_originalClient);
+
+                _notificationService.ShowSuccess(
+                    "Данные клиента успешно обновлены.");
             }
 
             CloseRequested?.Invoke(true);
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            _notificationService.ShowError(
+                $"Не удалось сохранить клиента: {ex.Message}");
         }
     }
 

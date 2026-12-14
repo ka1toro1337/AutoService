@@ -75,7 +75,10 @@
                                            Margin="0,0,0,5"/>
 
                                 <ComboBox ItemsSource="{Binding Cars}"
-                                          SelectedItem="{Binding SelectedCar}">
+                                          SelectedItem="{Binding SelectedCar}"
+                                          IsEnabled="{Binding IsLoadingCars,
+                                                      Converter={StaticResource InverseBooleanConverter}}"
+                                          IsEditable="False">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate>
                                             <TextBlock>
