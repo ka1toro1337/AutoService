@@ -1,6 +1,7 @@
 ﻿
 using AutoService.Core.Models;
 using AutoService.Core.Services.Interfaces;
+using AutoService.WPF.Services.Notifications;
 using AutoService.WPF.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,11 +13,12 @@ public partial class CarEditViewModel : ViewModelBase
 {
     private readonly ICarService _carService;
     private readonly IClientService _clientService;
+    private readonly INotificationService _notificationService;
     private readonly Car? _originalCar;
 
     public string WindowTitle => IsEditMode
-    ? "Редактирование автомобиля"
-    : "Добавление автомобиля";
+        ? "Редактирование автомобиля"
+        : "Добавление автомобиля";
 
     public ObservableCollection<Client> Clients { get; } = new();
 
@@ -48,18 +50,21 @@ public partial class CarEditViewModel : ViewModelBase
     // Добавление
     public CarEditViewModel(
         ICarService carService,
-        IClientService clientService)
+        IClientService clientService,
+        INotificationService notificationService)
     {
         _carService = carService;
         _clientService = clientService;
+        _notificationService = notificationService;
     }
 
     // Редактирование
     public CarEditViewModel(
         ICarService carService,
         IClientService clientService,
+        INotificationService notificationService,
         Car car)
-        : this(carService, clientService)
+        : this(carService, clientService, notificationService)
     {
         _originalCar = car;
 
@@ -91,7 +96,8 @@ public partial class CarEditViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Не удалось загрузить список клиентов: {ex.Message}";
+            _notificationService.ShowError(
+                $"Не удалось загрузить список клиентов: {ex.Message}");
         }
         finally
         {
@@ -129,15 +135,26 @@ public partial class CarEditViewModel : ViewModelBase
         try
         {
             if (_originalCar is null)
+            {
                 await _carService.AddAsync(car);
+
+                _notificationService.ShowSuccess(
+                    "Автомобиль успешно добавлен.");
+            }
             else
+            {
                 await _carService.UpdateAsync(car);
+
+                _notificationService.ShowSuccess(
+                    "Данные автомобиля успешно обновлены.");
+            }
 
             CloseRequested?.Invoke(true);
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            _notificationService.ShowError(
+                $"Не удалось сохранить автомобиль: {ex.Message}");
         }
     }
 

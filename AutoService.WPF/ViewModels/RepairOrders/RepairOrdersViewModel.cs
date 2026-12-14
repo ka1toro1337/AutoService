@@ -1,14 +1,16 @@
 ﻿
-using System.Collections.ObjectModel;
-using System.Windows;
 using AutoService.Core.Enums;
 using AutoService.Core.Models;
 using AutoService.Core.Services.Interfaces;
 using AutoService.WPF.Services.Dialogs;
+using AutoService.WPF.Services.Notifications;
 using AutoService.WPF.ViewModels.Base;
 using AutoService.WPF.Views.RepairOrders;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace AutoService.WPF.ViewModels.RepairOrders;
 
@@ -20,6 +22,9 @@ public partial class RepairOrdersViewModel : ViewModelBase
     private readonly IMasterService _masterService;
     private readonly IServiceService _serviceService;
     private readonly IDialogService _dialogService;
+    private readonly INotificationService _notificationService;
+
+    private bool _isOpeningWindow;
 
     [ObservableProperty]
     private ObservableCollection<RepairOrder> _orders = new();
@@ -42,6 +47,9 @@ public partial class RepairOrdersViewModel : ViewModelBase
     [ObservableProperty]
     private DateTime? _endDate;
 
+    [ObservableProperty]
+    private StatusFilterOption? _selectedStatusFilter;
+
     public ObservableCollection<StatusFilterOption> StatusOptions { get; } =
         new()
         {
@@ -52,16 +60,14 @@ public partial class RepairOrdersViewModel : ViewModelBase
             new("Выдана", OrderStatus.Issued)
         };
 
-    [ObservableProperty]
-    private StatusFilterOption? _selectedStatusFilter;
-
     public RepairOrdersViewModel(
         IRepairOrderService orderService,
         IClientService clientService,
         ICarService carService,
         IMasterService masterService,
         IServiceService serviceService,
-        IDialogService dialogService)
+        IDialogService dialogService,
+        INotificationService notificationService)
     {
         _orderService = orderService;
         _clientService = clientService;
@@ -69,6 +75,7 @@ public partial class RepairOrdersViewModel : ViewModelBase
         _masterService = masterService;
         _serviceService = serviceService;
         _dialogService = dialogService;
+        _notificationService = notificationService;
 
         SelectedStatusFilter = StatusOptions[0];
     }
@@ -82,21 +89,28 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
     private bool CanEditOrder()
     {
-        return SelectedOrder is not null;
+        return SelectedOrder is not null && !IsLoading;
     }
 
     private bool CanDeleteOrder()
     {
-        return SelectedOrder?.Status == OrderStatus.New;
+        return SelectedOrder?.Status == OrderStatus.New && !IsLoading;
     }
 
     private bool CanChangeStatus()
     {
         return SelectedOrder is not null
-               && SelectedOrder.Status != OrderStatus.Issued;
+               && SelectedOrder.Status != OrderStatus.Issued
+               && !IsLoading;
     }
 
-    // Первоначальная загрузка и обновление списка
+    partial void OnIsLoadingChanged(bool value)
+    {
+        EditOrderCommand.NotifyCanExecuteChanged();
+        DeleteOrderCommand.NotifyCanExecuteChanged();
+        ChangeStatusCommand.NotifyCanExecuteChanged();
+    }
+
     [RelayCommand]
     private async Task LoadOrdersAsync()
     {
@@ -112,7 +126,8 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
             if (!string.IsNullOrWhiteSpace(SearchText))
             {
-                orders = await _orderService.SearchAsync(SearchText.Trim());
+                orders = await _orderService.SearchAsync(
+                    SearchText.Trim());
             }
             else if (StartDate.HasValue && EndDate.HasValue)
             {
@@ -127,8 +142,8 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
             if (StartDate.HasValue && EndDate.HasValue)
             {
-                DateTime start = StartDate.Value.Date;
-                DateTime end = EndDate.Value.Date;
+                var start = StartDate.Value.Date;
+                var end = EndDate.Value.Date;
 
                 orders = orders
                     .Where(x =>
@@ -151,9 +166,8 @@ public partial class RepairOrdersViewModel : ViewModelBase
         {
             ErrorMessage = ex.Message;
 
-            _dialogService.ShowError(
-                ex.Message,
-                "Ошибка загрузки заявок");
+            _notificationService.ShowError(
+                $"Не удалось загрузить заявки: {ex.Message}");
         }
         finally
         {
@@ -195,8 +209,13 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
     private async Task OpenEditWindowAsync(int? orderId = null)
     {
+        if (_isOpeningWindow)
+            return;
+
         try
         {
+            _isOpeningWindow = true;
+
             RepairOrder? order = null;
 
             if (orderId.HasValue)
@@ -204,7 +223,12 @@ public partial class RepairOrdersViewModel : ViewModelBase
                 order = await _orderService.GetByIdAsync(orderId.Value);
 
                 if (order is null)
-                    throw new InvalidOperationException("Заявка не найдена.");
+                {
+                    _notificationService.ShowWarning(
+                        "Заявка не найдена.");
+
+                    return;
+                }
             }
 
             var viewModel = new RepairOrderEditViewModel(
@@ -213,6 +237,7 @@ public partial class RepairOrdersViewModel : ViewModelBase
                 _carService,
                 _masterService,
                 _serviceService,
+                _notificationService,
                 order);
 
             var window = new RepairOrderEditWindow
@@ -227,9 +252,9 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
             if (!string.IsNullOrWhiteSpace(viewModel.ErrorMessage))
             {
-                _dialogService.ShowError(
-                    viewModel.ErrorMessage,
-                    "Ошибка загрузки данных");
+                _notificationService.ShowError(
+                    $"Не удалось загрузить данные заявки: " +
+                    viewModel.ErrorMessage);
 
                 return;
             }
@@ -240,9 +265,12 @@ public partial class RepairOrdersViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _dialogService.ShowError(
-                ex.Message,
-                "Ошибка открытия заявки");
+            _notificationService.ShowError(
+                $"Не удалось открыть заявку: {ex.Message}");
+        }
+        finally
+        {
+            _isOpeningWindow = false;
         }
     }
 
@@ -252,8 +280,10 @@ public partial class RepairOrdersViewModel : ViewModelBase
         if (SelectedOrder is null)
             return;
 
+        var orderId = SelectedOrder.Id;
+
         bool confirmed = _dialogService.Confirm(
-            $"Вы действительно хотите удалить заявку №{SelectedOrder.Id}?",
+            $"Вы действительно хотите удалить заявку №{orderId}?",
             "Подтверждение удаления");
 
         if (!confirmed)
@@ -261,15 +291,25 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
         try
         {
-            await _orderService.DeleteAsync(SelectedOrder.Id);
+            IsLoading = true;
 
-            await LoadOrdersAsync();
+            await _orderService.DeleteAsync(orderId);
+
+            SelectedOrder = null;
+
+            _notificationService.ShowSuccess(
+                $"Заявка №{orderId} успешно удалена.");
+
+            await LoadOrdersWithoutLoadingAsync();
         }
         catch (Exception ex)
         {
-            _dialogService.ShowError(
-                ex.Message,
-                "Ошибка удаления заявки");
+            _notificationService.ShowError(
+                $"Не удалось удалить заявку: {ex.Message}");
+        }
+        finally
+        {
+            IsLoading = false;
         }
     }
 
@@ -279,25 +319,35 @@ public partial class RepairOrdersViewModel : ViewModelBase
         if (SelectedOrder is null)
             return;
 
-        var nextStatus = SelectedOrder.Status switch
+        var orderId = SelectedOrder.Id;
+        var currentStatus = SelectedOrder.Status;
+
+        var nextStatus = currentStatus switch
         {
             OrderStatus.New => OrderStatus.InProgress,
             OrderStatus.InProgress => OrderStatus.Completed,
             OrderStatus.Completed => OrderStatus.Issued,
-            _ => throw new InvalidOperationException(
-                "Неизвестный статус заявки.")
+            _ => (OrderStatus?)null
         };
 
-        var statusName = nextStatus switch
+        if (nextStatus is null)
+        {
+            _notificationService.ShowWarning(
+                "Для этой заявки больше нет доступных переходов статуса.");
+
+            return;
+        }
+
+        var statusName = nextStatus.Value switch
         {
             OrderStatus.InProgress => "В работе",
             OrderStatus.Completed => "Выполнена",
             OrderStatus.Issued => "Выдана",
-            _ => nextStatus.ToString()
+            _ => nextStatus.Value.ToString()
         };
 
         bool confirmed = _dialogService.Confirm(
-            $"Перевести заявку №{SelectedOrder.Id} в статус «{statusName}»?",
+            $"Перевести заявку №{orderId} в статус «{statusName}»?",
             "Изменение статуса");
 
         if (!confirmed)
@@ -305,17 +355,25 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
         try
         {
-            await _orderService.ChangeStatusAsync(
-                SelectedOrder.Id,
-                nextStatus);
+            IsLoading = true;
 
-            await LoadOrdersAsync();
+            await _orderService.ChangeStatusAsync(
+                orderId,
+                nextStatus.Value);
+
+            _notificationService.ShowSuccess(
+                $"Заявка №{orderId} переведена в статус «{statusName}».");
+
+            await LoadOrdersWithoutLoadingAsync();
         }
         catch (Exception ex)
         {
-            _dialogService.ShowError(
-                ex.Message,
-                "Не удалось изменить статус");
+            _notificationService.ShowError(
+                $"Не удалось изменить статус заявки: {ex.Message}");
+        }
+        finally
+        {
+            IsLoading = false;
         }
     }
 
@@ -324,23 +382,74 @@ public partial class RepairOrdersViewModel : ViewModelBase
     {
         if (StartDate is null || EndDate is null)
         {
-            _dialogService.ShowError(
-                "Укажите начальную и конечную даты.",
-                "Фильтр по периоду");
+            _notificationService.ShowWarning(
+                "Укажите начальную и конечную даты.");
 
             return;
         }
 
         if (StartDate.Value.Date > EndDate.Value.Date)
         {
-            _dialogService.ShowError(
-                "Начальная дата не может быть позже конечной.",
-                "Фильтр по периоду");
+            _notificationService.ShowWarning(
+                "Начальная дата не может быть позже конечной.");
 
             return;
         }
 
         await LoadOrdersAsync();
+    }
+
+    private async Task LoadOrdersWithoutLoadingAsync()
+    {
+        try
+        {
+            ErrorMessage = string.Empty;
+
+            List<RepairOrder> orders;
+
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                orders = await _orderService.SearchAsync(
+                    SearchText.Trim());
+            }
+            else if (StartDate.HasValue && EndDate.HasValue)
+            {
+                orders = await _orderService.GetByPeriodAsync(
+                    StartDate.Value.Date,
+                    EndDate.Value.Date);
+            }
+            else
+            {
+                orders = await _orderService.GetAllAsync();
+            }
+
+            if (StartDate.HasValue && EndDate.HasValue)
+            {
+                var start = StartDate.Value.Date;
+                var end = EndDate.Value.Date;
+
+                orders = orders
+                    .Where(x =>
+                        x.DateReceived.Date >= start &&
+                        x.DateReceived.Date <= end)
+                    .ToList();
+            }
+
+            if (SelectedStatusFilter?.Status is OrderStatus status)
+            {
+                orders = orders
+                    .Where(x => x.Status == status)
+                    .ToList();
+            }
+
+            Orders = new ObservableCollection<RepairOrder>(orders);
+            SelectedOrder = null;
+        }
+        catch (Exception ex)
+        {
+            _notificationService.ShowError(
+                $"Не удалось обновить заявки: {ex.Message}");
+        }
     }
 }
 

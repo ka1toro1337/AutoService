@@ -189,8 +189,7 @@
                 <DataTemplate>
                     <Border CornerRadius="8"
                     Padding="16,12"
-                    Margin="0,0,0,8"
-                    Background="#2563EB">
+                    Margin="0,0,0,8">
 
                         <Border.Style>
                             <Style TargetType="Border">

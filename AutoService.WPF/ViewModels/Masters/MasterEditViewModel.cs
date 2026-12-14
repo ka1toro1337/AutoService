@@ -1,6 +1,7 @@
 ﻿
 using AutoService.Core.Models;
 using AutoService.Core.Services.Interfaces;
+using AutoService.WPF.Services.Notifications;
 using AutoService.WPF.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,6 +11,7 @@ namespace AutoService.WPF.ViewModels.Masters;
 public partial class MasterEditViewModel : ViewModelBase
 {
     private readonly IMasterService _masterService;
+    private readonly INotificationService _notificationService;
     private readonly Master? _originalMaster;
 
     [ObservableProperty]
@@ -33,16 +35,20 @@ public partial class MasterEditViewModel : ViewModelBase
     public event Action<bool>? CloseRequested;
 
     // Добавление
-    public MasterEditViewModel(IMasterService masterService)
+    public MasterEditViewModel(
+        IMasterService masterService,
+        INotificationService notificationService)
     {
         _masterService = masterService;
+        _notificationService = notificationService;
     }
 
     // Редактирование
     public MasterEditViewModel(
         IMasterService masterService,
+        INotificationService notificationService,
         Master master)
-        : this(masterService)
+        : this(masterService, notificationService)
     {
         _originalMaster = master;
 
@@ -69,17 +75,24 @@ public partial class MasterEditViewModel : ViewModelBase
             if (_originalMaster is null)
             {
                 await _masterService.AddAsync(master);
+
+                _notificationService.ShowSuccess(
+                    "Мастер успешно добавлен.");
             }
             else
             {
                 await _masterService.UpdateAsync(master);
+
+                _notificationService.ShowSuccess(
+                    "Данные мастера успешно обновлены.");
             }
 
             CloseRequested?.Invoke(true);
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            _notificationService.ShowError(
+                $"Не удалось сохранить мастера: {ex.Message}");
         }
     }
 

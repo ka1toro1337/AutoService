@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using AutoService.Core.Models;
 using AutoService.Core.Services.Interfaces;
 using AutoService.WPF.Services.Dialogs;
+using AutoService.WPF.Services.Notifications;
 using AutoService.WPF.Views.Services;
 using AutoService.WPF.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,6 +15,7 @@ public partial class ServicesViewModel : ViewModelBase
 {
     private readonly IServiceService _serviceService;
     private readonly IDialogService _dialogService;
+    private readonly INotificationService _notificationService;
 
     [ObservableProperty]
     private ObservableCollection<Service> _services = new();
@@ -29,10 +31,12 @@ public partial class ServicesViewModel : ViewModelBase
 
     public ServicesViewModel(
         IServiceService serviceService,
-        IDialogService dialogService)
+        IDialogService dialogService,
+        INotificationService notificationService)
     {
         _serviceService = serviceService;
         _dialogService = dialogService;
+        _notificationService = notificationService;
     }
 
     partial void OnSelectedServiceChanged(Service? value)
@@ -69,11 +73,8 @@ public partial class ServicesViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Не удалось загрузить услуги: {ex.Message}";
-
-            _dialogService.ShowError(
-                ex.Message,
-                "Ошибка загрузки услуг");
+            _notificationService.ShowError(
+                $"Не удалось загрузить услуги: {ex.Message}");
         }
         finally
         {
@@ -84,7 +85,9 @@ public partial class ServicesViewModel : ViewModelBase
     [RelayCommand]
     private async Task AddServiceAsync()
     {
-        var viewModel = new ServiceEditViewModel(_serviceService);
+        var viewModel = new ServiceEditViewModel(
+            _serviceService,
+            _notificationService);
 
         var window = new ServiceEditWindow(viewModel)
         {
@@ -108,17 +111,15 @@ public partial class ServicesViewModel : ViewModelBase
 
             if (service is null)
             {
-                ErrorMessage = "Услуга не найдена.";
-
-                _dialogService.ShowError(
-                    ErrorMessage,
-                    "Редактирование услуги");
+                _notificationService.ShowWarning(
+                    "Услуга не найдена.");
 
                 return;
             }
 
             var viewModel = new ServiceEditViewModel(
                 _serviceService,
+                _notificationService,
                 service);
 
             var window = new ServiceEditWindow(viewModel)
@@ -131,9 +132,8 @@ public partial class ServicesViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _dialogService.ShowError(
-                ex.Message,
-                "Ошибка открытия услуги");
+            _notificationService.ShowError(
+                $"Не удалось открыть услугу: {ex.Message}");
         }
     }
 
@@ -156,13 +156,15 @@ public partial class ServicesViewModel : ViewModelBase
 
             SelectedService = null;
 
+            _notificationService.ShowSuccess(
+                "Услуга успешно удалена.");
+
             await LoadServicesAsync();
         }
         catch (Exception ex)
         {
-            _dialogService.ShowError(
-                ex.Message,
-                "Ошибка удаления услуги");
+            _notificationService.ShowError(
+                $"Не удалось удалить услугу: {ex.Message}");
         }
     }
 }
