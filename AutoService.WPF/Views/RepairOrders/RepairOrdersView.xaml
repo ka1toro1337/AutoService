@@ -4,6 +4,7 @@
              Loaded="RepairOrdersView_Loaded">
 
     <Grid Background="#F4F6F9">
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -12,7 +13,10 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Margin="0,0,0,20">
+        <!-- Заголовок -->
+        <StackPanel Grid.Row="0"
+                    Margin="0,0,0,20">
+
             <TextBlock Text="Заявки на ремонт"
                        FontSize="26"
                        FontWeight="Bold"
@@ -22,6 +26,7 @@
                        FontSize="14"
                        Foreground="#64748B"
                        Margin="0,5,0,0"/>
+
         </StackPanel>
 
         <!-- Поиск и фильтрация -->
@@ -32,6 +37,7 @@
                 Margin="0,0,0,15">
 
             <Grid>
+
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="220"/>
@@ -41,33 +47,25 @@
 
                 <TextBox Grid.Column="0"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                         Height="36"
-                         VerticalContentAlignment="Center"
                          Margin="0,0,10,0"/>
 
                 <ComboBox Grid.Column="1"
                           ItemsSource="{Binding StatusOptions}"
                           SelectedItem="{Binding SelectedStatusFilter}"
                           DisplayMemberPath="Name"
-                          Height="36"
                           Margin="0,0,10,0"/>
 
                 <Button Grid.Column="2"
                         Content="Найти"
                         Command="{Binding SearchCommand}"
-                        Height="36"
-                        Margin="0,0,10,0"
-                        Background="#2563EB"
-                        Foreground="White"
-                        BorderThickness="0"/>
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="0,0,10,0"/>
 
                 <Button Grid.Column="3"
                         Content="Сбросить"
                         Command="{Binding ResetFiltersCommand}"
-                        Height="36"
-                        Background="#E2E8F0"
-                        Foreground="#334155"
-                        BorderThickness="0"/>
+                        Style="{StaticResource SecondaryButton}"/>
+
             </Grid>
         </Border>
 
@@ -79,6 +77,7 @@
                 Margin="0,0,0,15">
 
             <Grid>
+
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="180"/>
@@ -92,8 +91,7 @@
                            Margin="0,0,10,0"/>
 
                 <DatePicker Grid.Column="1"
-                            SelectedDate="{Binding StartDate}"
-                            Height="34"/>
+                            SelectedDate="{Binding StartDate}"/>
 
                 <TextBlock Grid.Column="2"
                            Text="По:"
@@ -101,17 +99,14 @@
                            Margin="15,0,10,0"/>
 
                 <DatePicker Grid.Column="3"
-                            SelectedDate="{Binding EndDate}"
-                            Height="34"/>
+                            SelectedDate="{Binding EndDate}"/>
 
                 <Button Grid.Column="4"
                         Content="Применить"
                         Command="{Binding FilterByPeriodCommand}"
-                        Height="34"
-                        Margin="15,0,0,0"
-                        Background="#2563EB"
-                        Foreground="White"
-                        BorderThickness="0"/>
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="15,0,0,0"/>
+
             </Grid>
         </Border>
 
@@ -119,15 +114,10 @@
         <DataGrid Grid.Row="3"
                   ItemsSource="{Binding Orders}"
                   SelectedItem="{Binding SelectedOrder}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  CanUserAddRows="False"
-                  HeadersVisibility="Column"
-                  Background="White"
-                  BorderThickness="0"
-                  RowHeight="42">
+                  HeadersVisibility="Column">
 
             <DataGrid.Columns>
+
                 <DataGridTextColumn Header="№"
                                     Binding="{Binding Id}"
                                     Width="55"/>
@@ -155,7 +145,9 @@
                 <DataGridTextColumn Header="Сумма"
                                     Binding="{Binding TotalAmount, StringFormat=N2}"
                                     Width="120"/>
+
             </DataGrid.Columns>
+
         </DataGrid>
 
         <!-- Кнопки управления -->
@@ -170,32 +162,25 @@
 
                 <Button Content="Создать"
                         Command="{Binding AddOrderCommand}"
-                        Padding="15,8"
-                        Margin="0,0,10,0"
-                        Background="#2563EB"
-                        Foreground="White"
-                        BorderThickness="0"/>
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="0,0,10,0"/>
 
                 <Button Content="Редактировать"
                         Command="{Binding EditOrderCommand}"
-                        Padding="15,8"
+                        Style="{StaticResource SecondaryButton}"
                         Margin="0,0,10,0"/>
 
                 <Button Content="Изменить статус"
                         Command="{Binding ChangeStatusCommand}"
-                        Padding="15,8"
-                        Margin="0,0,10,0"
-                        Background="#DBEAFE"
-                        Foreground="#1D4ED8"
-                        BorderThickness="0"/>
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="0,0,10,0"/>
 
                 <Button Content="Удалить"
                         Command="{Binding DeleteOrderCommand}"
-                        Padding="15,8"
-                        Background="#FEE2E2"
-                        Foreground="#B91C1C"
-                        BorderThickness="0"/>
+                        Style="{StaticResource DangerButton}"/>
+
             </StackPanel>
         </Border>
+
     </Grid>
 </UserControl>

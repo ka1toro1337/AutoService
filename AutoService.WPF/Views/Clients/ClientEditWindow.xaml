@@ -4,45 +4,70 @@
         Title="Данные клиента"
         Width="450"
         Height="510"
-        ResizeMode="NoResize"
+        MinWidth="450"
+        MinHeight="510"
+        ResizeMode="CanResize"
         WindowStartupLocation="CenterOwner"
         Background="#F4F6F9">
 
     <Grid Margin="25">
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="{Binding IsEditMode,
-                          StringFormat=Редактирование клиента}"
-                   FontSize="23"
+        <!-- Заголовок -->
+        <TextBlock FontSize="23"
                    FontWeight="Bold"
                    Foreground="#263445"
-                   Margin="0,0,0,20"/>
+                   Margin="0,0,0,20">
 
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+
+                    <Setter Property="Text"
+                            Value="Добавление клиента"/>
+
+                    <Style.Triggers>
+
+                        <DataTrigger Binding="{Binding IsEditMode}"
+                                     Value="True">
+
+                            <Setter Property="Text"
+                                    Value="Редактирование клиента"/>
+
+                        </DataTrigger>
+
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+
+        </TextBlock>
+
+        <!-- Поля -->
         <StackPanel Grid.Row="1">
 
             <TextBlock Text="Фамилия"/>
+
             <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,5,0,12"
-                     Padding="8"/>
+                     Margin="0,5,0,12"/>
 
             <TextBlock Text="Имя"/>
+
             <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,5,0,12"
-                     Padding="8"/>
+                     Margin="0,5,0,12"/>
 
             <TextBlock Text="Отчество"/>
+
             <TextBox Text="{Binding Patronymic, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,5,0,12"
-                     Padding="8"/>
+                     Margin="0,5,0,12"/>
 
             <TextBlock Text="Телефон"/>
+
             <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,5,0,12"
-                     Padding="8"/>
+                     Margin="0,5,0,12"/>
 
             <TextBlock Text="{Binding ErrorMessage}"
                        Foreground="#DC2626"
@@ -51,22 +76,28 @@
 
         </StackPanel>
 
-        <StackPanel Grid.Row="2"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right">
+        <!-- Кнопки -->
+        <Grid Grid.Row="2"
+              Margin="0,15,0,0">
 
-            <Button Content="Отмена"
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="Отмена"
                     Command="{Binding CancelCommand}"
-                    Padding="18,9"
+                    Style="{StaticResource SecondaryButton}"
                     Margin="0,0,10,0"/>
 
-            <Button Content="Сохранить"
+            <Button Grid.Column="2"
+                    Content="Сохранить"
                     Command="{Binding SaveCommand}"
-                    Padding="18,9"
-                    Background="#2563EB"
-                    Foreground="White"
-                    BorderThickness="0"/>
+                    Style="{StaticResource PrimaryButton}"/>
 
-        </StackPanel>
+        </Grid>
+
     </Grid>
 </Window>

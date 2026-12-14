@@ -1,50 +1,75 @@
 ﻿<Application x:Class="AutoService.WPF.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+
              xmlns:dashboard="clr-namespace:AutoService.WPF.ViewModels.Dashboard"
              xmlns:dashboardViews="clr-namespace:AutoService.WPF.Views.Dashboard"
+
              xmlns:clients="clr-namespace:AutoService.WPF.ViewModels.Clients"
              xmlns:clientsViews="clr-namespace:AutoService.WPF.Views.Clients"
+
              xmlns:cars="clr-namespace:AutoService.WPF.ViewModels.Cars"
              xmlns:carsViews="clr-namespace:AutoService.WPF.Views.Cars"
+
              xmlns:masters="clr-namespace:AutoService.WPF.ViewModels.Masters"
              xmlns:mastersViews="clr-namespace:AutoService.WPF.Views.Masters"
+
              xmlns:services="clr-namespace:AutoService.WPF.ViewModels.Services"
              xmlns:serviceViews="clr-namespace:AutoService.WPF.Views.Services"
+
              xmlns:repairOrders="clr-namespace:AutoService.WPF.ViewModels.RepairOrders"
              xmlns:repairOrderViews="clr-namespace:AutoService.WPF.Views.RepairOrders"
+
              xmlns:reports="clr-namespace:AutoService.WPF.ViewModels.Reports"
              xmlns:reportViews="clr-namespace:AutoService.WPF.Views.Reports">
 
     <Application.Resources>
-        
-        <DataTemplate DataType="{x:Type dashboard:DashboardViewModel}">
-            <dashboardViews:DashboardView/>
-        </DataTemplate>
 
-        <DataTemplate DataType="{x:Type clients:ClientsViewModel}">
-            <clientsViews:ClientsView/>
-        </DataTemplate>
+        <ResourceDictionary>
 
-        <DataTemplate DataType="{x:Type cars:CarsViewModel}">
-            <carsViews:CarsView/>
-        </DataTemplate>
+            <ResourceDictionary.MergedDictionaries>
 
-        <DataTemplate DataType="{x:Type masters:MastersViewModel}">
-            <mastersViews:MastersView/>
-        </DataTemplate>
+                <ResourceDictionary Source="Resources/Styles/Buttons.xaml"/>
 
-        <DataTemplate DataType="{x:Type services:ServicesViewModel}">
-            <serviceViews:ServicesView/>
-        </DataTemplate>
+                <ResourceDictionary Source="Resources/Styles/TextBoxes.xaml"/>
 
-        <DataTemplate DataType="{x:Type repairOrders:RepairOrdersViewModel}">
-            <repairOrderViews:RepairOrdersView/>
-        </DataTemplate>
+                <ResourceDictionary Source="Resources/Styles/DataGrid.xaml"/>
 
-        <DataTemplate DataType="{x:Type reports:ReportViewModel}">
-            <reportViews:ReportView/>
-        </DataTemplate>
+                <ResourceDictionary Source="Resources/Styles/Common.xaml"/>
+
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Навигация и представления -->
+
+            <DataTemplate DataType="{x:Type dashboard:DashboardViewModel}">
+                <dashboardViews:DashboardView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type clients:ClientsViewModel}">
+                <clientsViews:ClientsView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type cars:CarsViewModel}">
+                <carsViews:CarsView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type masters:MastersViewModel}">
+                <mastersViews:MastersView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type services:ServicesViewModel}">
+                <serviceViews:ServicesView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type repairOrders:RepairOrdersViewModel}">
+                <repairOrderViews:RepairOrdersView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type reports:ReportViewModel}">
+                <reportViews:ReportView/>
+            </DataTemplate>
+
+        </ResourceDictionary>
 
     </Application.Resources>
 

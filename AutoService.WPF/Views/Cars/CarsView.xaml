@@ -19,12 +19,12 @@
             <TextBlock Text="Автомобили"
                        FontSize="26"
                        FontWeight="Bold"
-                       Foreground="#202938"/>
+                       Foreground="#263445"/>
 
             <TextBlock Text="Управление автомобилями клиентов"
-                       FontSize="13"
-                       Foreground="#7B8794"
-                       Margin="0,5,0,0"/>
+                       FontSize="14"
+                       Foreground="#68778A"
+                       Margin="0,6,0,0"/>
 
         </StackPanel>
 
@@ -39,15 +39,12 @@
 
                 <Button Content="Найти"
                         Command="{Binding SearchCarsCommand}"
+                        Style="{StaticResource SecondaryButton}"
                         DockPanel.Dock="Right"
-                        Padding="18,8"
                         Margin="10,0,0,0"/>
 
                 <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                         Height="34"
-                         VerticalContentAlignment="Center"
-                         Padding="8,0"
-                         FontSize="14"/>
+                         ToolTip="Поиск по государственному номеру"/>
 
             </DockPanel>
 
@@ -56,15 +53,7 @@
         <!-- Таблица -->
         <DataGrid Grid.Row="2"
                   ItemsSource="{Binding Cars}"
-                  SelectedItem="{Binding SelectedCar}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  CanUserAddRows="False"
-                  SelectionMode="Single"
-                  Background="White"
-                  BorderThickness="0"
-                  GridLinesVisibility="Horizontal"
-                  HeadersVisibility="Column">
+                  SelectedItem="{Binding SelectedCar}">
 
             <DataGrid.Columns>
 
@@ -99,7 +88,7 @@
 
             <TextBlock Grid.Column="0"
                        Text="{Binding ErrorMessage}"
-                       Foreground="#D32F2F"
+                       Foreground="#DC2626"
                        TextWrapping="Wrap"
                        VerticalAlignment="Center"/>
 
@@ -108,17 +97,17 @@
 
                 <Button Content="Добавить"
                         Command="{Binding AddCarCommand}"
-                        Padding="16,9"
+                        Style="{StaticResource PrimaryButton}"
                         Margin="5,0"/>
 
                 <Button Content="Изменить"
                         Command="{Binding EditCarCommand}"
-                        Padding="16,9"
+                        Style="{StaticResource SecondaryButton}"
                         Margin="5,0"/>
 
                 <Button Content="Удалить"
                         Command="{Binding DeleteCarCommand}"
-                        Padding="16,9"
+                        Style="{StaticResource DangerButton}"
                         Margin="5,0"/>
 
             </StackPanel>
@@ -126,5 +115,4 @@
         </Grid>
 
     </Grid>
-
 </UserControl>

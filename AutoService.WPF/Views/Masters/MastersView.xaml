@@ -31,13 +31,6 @@
         <DataGrid Grid.Row="1"
                   ItemsSource="{Binding Masters}"
                   SelectedItem="{Binding SelectedMaster}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  CanUserAddRows="False"
-                  SelectionMode="Single"
-                  Background="White"
-                  BorderThickness="0"
-                  GridLinesVisibility="Horizontal"
                   HeadersVisibility="Column">
 
             <DataGrid.Columns>
@@ -78,17 +71,17 @@
 
                 <Button Content="Добавить"
                         Command="{Binding AddMasterCommand}"
-                        Padding="16,9"
+                        Style="{StaticResource PrimaryButton}"
                         Margin="5,0"/>
 
                 <Button Content="Изменить"
                         Command="{Binding EditMasterCommand}"
-                        Padding="16,9"
+                        Style="{StaticResource SecondaryButton}"
                         Margin="5,0"/>
 
                 <Button Content="Удалить"
                         Command="{Binding DeleteMasterCommand}"
-                        Padding="16,9"
+                        Style="{StaticResource DangerButton}"
                         Margin="5,0"/>
 
             </StackPanel>

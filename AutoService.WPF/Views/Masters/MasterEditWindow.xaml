@@ -4,18 +4,24 @@
         Title="Мастер"
         Height="430"
         Width="480"
+        MinHeight="430"
+        MinWidth="480"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize"
+        ResizeMode="CanResize"
         Background="#F4F6F9">
 
     <Grid Margin="25">
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+        <!-- Заголовок -->
+        <StackPanel Grid.Row="0"
+                    Margin="0,0,0,20">
+
             <TextBlock Text="{Binding WindowTitle}"
                        FontSize="23"
                        FontWeight="Bold"
@@ -25,45 +31,65 @@
                        FontSize="13"
                        Foreground="#7B8794"
                        Margin="0,5,0,0"/>
+
         </StackPanel>
 
-        <StackPanel Grid.Row="1">
-            <TextBlock Text="Фамилия" Margin="0,0,0,5"/>
-            <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}"
-                     Height="36"
-                     Padding="8"
-                     Margin="0,0,0,15"/>
+        <!-- Поля -->
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
 
-            <TextBlock Text="Имя" Margin="0,0,0,5"/>
-            <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}"
-                     Height="36"
-                     Padding="8"
-                     Margin="0,0,0,15"/>
+            <StackPanel>
 
-            <TextBlock Text="Специализация" Margin="0,0,0,5"/>
-            <TextBox Text="{Binding Specialization, UpdateSourceTrigger=PropertyChanged}"
-                     Height="36"
-                     Padding="8"/>
+                <TextBlock Text="Фамилия"
+                           Margin="0,0,0,5"/>
 
-            <TextBlock Text="{Binding ErrorMessage}"
-                       Foreground="#D32F2F"
-                       TextWrapping="Wrap"
-                       Margin="0,12,0,0"/>
-        </StackPanel>
+                <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}"
+                         Margin="0,0,0,15"/>
 
-        <StackPanel Grid.Row="2"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Margin="0,20,0,0">
+                <TextBlock Text="Имя"
+                           Margin="0,0,0,5"/>
 
-            <Button Content="Отмена"
+                <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}"
+                         Margin="0,0,0,15"/>
+
+                <TextBlock Text="Специализация"
+                           Margin="0,0,0,5"/>
+
+                <TextBox Text="{Binding Specialization, UpdateSourceTrigger=PropertyChanged}"
+                         Margin="0,0,0,15"/>
+
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="#D32F2F"
+                           TextWrapping="Wrap"
+                           Margin="0,5,0,0"/>
+
+            </StackPanel>
+
+        </ScrollViewer>
+
+        <!-- Кнопки -->
+        <Grid Grid.Row="2"
+              Margin="0,15,0,0">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="Отмена"
                     Command="{Binding CancelCommand}"
-                    Padding="20,9"
+                    Style="{StaticResource SecondaryButton}"
                     Margin="0,0,10,0"/>
 
-            <Button Content="Сохранить"
+            <Button Grid.Column="2"
+                    Content="Сохранить"
                     Command="{Binding SaveCommand}"
-                    Padding="20,9"/>
-        </StackPanel>
+                    Style="{StaticResource PrimaryButton}"/>
+
+        </Grid>
+
     </Grid>
 </Window>

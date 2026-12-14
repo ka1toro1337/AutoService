@@ -31,15 +31,7 @@
         <DataGrid Grid.Row="1"
                   ItemsSource="{Binding Services}"
                   SelectedItem="{Binding SelectedService}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  CanUserAddRows="False"
-                  SelectionMode="Single"
-                  HeadersVisibility="Column"
-                  GridLinesVisibility="Horizontal"
-                  Background="White"
-                  BorderThickness="0"
-                  RowHeight="42">
+                  HeadersVisibility="Column">
 
             <DataGrid.Columns>
 
@@ -79,22 +71,17 @@
 
                 <Button Content="Добавить"
                         Command="{Binding AddServiceCommand}"
-                        Width="110"
-                        Height="36"
-                        Margin="0,0,10,0"
-                        Background="#2563EB"
-                        Foreground="White"/>
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="0,0,10,0"/>
 
                 <Button Content="Изменить"
                         Command="{Binding EditServiceCommand}"
-                        Width="110"
-                        Height="36"
+                        Style="{StaticResource SecondaryButton}"
                         Margin="0,0,10,0"/>
 
                 <Button Content="Удалить"
                         Command="{Binding DeleteServiceCommand}"
-                        Width="110"
-                        Height="36"/>
+                        Style="{StaticResource DangerButton}"/>
 
             </StackPanel>
 

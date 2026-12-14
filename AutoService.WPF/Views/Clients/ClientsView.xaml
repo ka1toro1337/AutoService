@@ -40,40 +40,26 @@
 
             <TextBox Grid.Column="0"
                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     Height="38"
-                     Padding="10,8"
-                     FontSize="14"
-                     VerticalContentAlignment="Center"
                      Margin="0,0,10,0"
                      ToolTip="Поиск по фамилии или телефону"/>
 
             <Button Grid.Column="1"
                     Content="Найти"
                     Command="{Binding SearchClientsCommand}"
-                    Padding="20,8"
+                    Style="{StaticResource SecondaryButton}"
                     Margin="0,0,10,0"/>
 
             <Button Grid.Column="2"
                     Content="Добавить"
                     Command="{Binding AddClientCommand}"
-                    Padding="20,8"
-                    Background="#2563EB"
-                    Foreground="White"/>
+                    Style="{StaticResource PrimaryButton}"/>
 
         </Grid>
 
         <!-- Таблица -->
         <DataGrid Grid.Row="2"
                   ItemsSource="{Binding Clients}"
-                  SelectedItem="{Binding SelectedClient}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  CanUserAddRows="False"
-                  HeadersVisibility="Column"
-                  GridLinesVisibility="Horizontal"
-                  Background="White"
-                  BorderBrush="#E2E8F0"
-                  RowHeight="42">
+                  SelectedItem="{Binding SelectedClient}">
 
             <DataGrid.Columns>
 
@@ -121,19 +107,16 @@
 
                 <Button Content="Редактировать"
                         Command="{Binding EditClientCommand}"
-                        Padding="15,8"
+                        Style="{StaticResource SecondaryButton}"
                         Margin="0,0,10,0"/>
 
                 <Button Content="Удалить"
                         Command="{Binding DeleteClientCommand}"
-                        Padding="15,8"
-                        Background="#DC2626"
-                        Foreground="White"/>
+                        Style="{StaticResource DangerButton}"/>
 
             </StackPanel>
 
         </Grid>
 
     </Grid>
-
 </UserControl>
