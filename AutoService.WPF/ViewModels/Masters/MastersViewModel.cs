@@ -37,6 +37,22 @@ public partial class MastersViewModel : ViewModelBase
         _dialogService = dialogService;
     }
 
+    partial void OnSelectedMasterChanged(Master? value)
+    {
+        EditMasterCommand.NotifyCanExecuteChanged();
+        DeleteMasterCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanEditMaster()
+    {
+        return SelectedMaster is not null;
+    }
+
+    private bool CanDeleteMaster()
+    {
+        return SelectedMaster is not null;
+    }
+
     [RelayCommand]
     private async Task LoadMastersAsync()
     {
@@ -77,7 +93,7 @@ public partial class MastersViewModel : ViewModelBase
             await LoadMastersAsync();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditMaster))]
     private async Task EditMasterAsync()
     {
         if (SelectedMaster is null)
@@ -112,7 +128,7 @@ public partial class MastersViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanDeleteMaster))]
     private async Task DeleteMasterAsync()
     {
         if (SelectedMaster is null)

@@ -40,6 +40,22 @@ public partial class ClientsViewModel : ViewModelBase
         _dialogService = dialogService;
     }
 
+    partial void OnSelectedClientChanged(Client? value)
+    {
+        EditClientCommand.NotifyCanExecuteChanged();
+        DeleteClientCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanEditClient()
+    {
+        return SelectedClient is not null;
+    }
+
+    private bool CanDeleteClient()
+    {
+        return SelectedClient is not null;
+    }
+
     [RelayCommand]
     private async Task LoadClientsAsync()
     {
@@ -108,7 +124,7 @@ public partial class ClientsViewModel : ViewModelBase
             await SearchClientsAsync();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditClient))]
     private async Task EditClientAsync()
     {
         if (SelectedClient is null)
@@ -140,7 +156,7 @@ public partial class ClientsViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanDeleteClient))]
     private async Task DeleteClientAsync()
     {
         if (SelectedClient is null)

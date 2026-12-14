@@ -43,6 +43,22 @@ public partial class CarsViewModel : ViewModelBase
         _dialogService = dialogService;
     }
 
+    partial void OnSelectedCarChanged(Car? value)
+    {
+        EditCarCommand.NotifyCanExecuteChanged();
+        DeleteCarCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanEditCar()
+    {
+        return SelectedCar is not null;
+    }
+
+    private bool CanDeleteCar()
+    {
+        return SelectedCar is not null;
+    }
+
     [RelayCommand]
     private async Task LoadCarsAsync()
     {
@@ -113,7 +129,7 @@ public partial class CarsViewModel : ViewModelBase
             await SearchCarsAsync();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditCar))]
     private async Task EditCarAsync()
     {
         if (SelectedCar is null)
@@ -148,7 +164,7 @@ public partial class CarsViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanDeleteCar))]
     private async Task DeleteCarAsync()
     {
         if (SelectedCar is null)

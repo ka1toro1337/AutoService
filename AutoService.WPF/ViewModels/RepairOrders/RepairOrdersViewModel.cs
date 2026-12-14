@@ -73,6 +73,29 @@ public partial class RepairOrdersViewModel : ViewModelBase
         SelectedStatusFilter = StatusOptions[0];
     }
 
+    partial void OnSelectedOrderChanged(RepairOrder? value)
+    {
+        EditOrderCommand.NotifyCanExecuteChanged();
+        DeleteOrderCommand.NotifyCanExecuteChanged();
+        ChangeStatusCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanEditOrder()
+    {
+        return SelectedOrder is not null;
+    }
+
+    private bool CanDeleteOrder()
+    {
+        return SelectedOrder?.Status == OrderStatus.New;
+    }
+
+    private bool CanChangeStatus()
+    {
+        return SelectedOrder is not null
+               && SelectedOrder.Status != OrderStatus.Issued;
+    }
+
     // Первоначальная загрузка и обновление списка
     [RelayCommand]
     private async Task LoadOrdersAsync()
@@ -87,26 +110,21 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
             List<RepairOrder> orders;
 
-            // Сначала получаем данные с учётом поиска
             if (!string.IsNullOrWhiteSpace(SearchText))
             {
                 orders = await _orderService.SearchAsync(SearchText.Trim());
             }
-            // Если поиск не задан, используем фильтр периода
             else if (StartDate.HasValue && EndDate.HasValue)
             {
                 orders = await _orderService.GetByPeriodAsync(
                     StartDate.Value.Date,
                     EndDate.Value.Date);
             }
-            // Иначе загружаем все заявки
             else
             {
                 orders = await _orderService.GetAllAsync();
             }
 
-            // Дополнительно применяем фильтр периода.
-            // Это позволяет совмещать поиск и период.
             if (StartDate.HasValue && EndDate.HasValue)
             {
                 DateTime start = StartDate.Value.Date;
@@ -119,7 +137,6 @@ public partial class RepairOrdersViewModel : ViewModelBase
                     .ToList();
             }
 
-            // Применяем фильтр по статусу
             if (SelectedStatusFilter?.Status is OrderStatus status)
             {
                 orders = orders
@@ -167,17 +184,11 @@ public partial class RepairOrdersViewModel : ViewModelBase
         await OpenEditWindowAsync();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditOrder))]
     private async Task EditOrderAsync()
     {
         if (SelectedOrder is null)
-        {
-            _dialogService.ShowError(
-                "Выберите заявку для редактирования.",
-                "Редактирование заявки");
-
             return;
-        }
 
         await OpenEditWindowAsync(SelectedOrder.Id);
     }
@@ -225,7 +236,6 @@ public partial class RepairOrdersViewModel : ViewModelBase
 
             window.ShowDialog();
 
-            // Обновляем список после закрытия окна
             await LoadOrdersAsync();
         }
         catch (Exception ex)
@@ -236,26 +246,11 @@ public partial class RepairOrdersViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanDeleteOrder))]
     private async Task DeleteOrderAsync()
     {
         if (SelectedOrder is null)
-        {
-            _dialogService.ShowError(
-                "Выберите заявку для удаления.",
-                "Удаление заявки");
-
             return;
-        }
-
-        if (SelectedOrder.Status != OrderStatus.New)
-        {
-            _dialogService.ShowError(
-                "Удалять можно только новые заявки.",
-                "Удаление заявки");
-
-            return;
-        }
 
         bool confirmed = _dialogService.Confirm(
             $"Вы действительно хотите удалить заявку №{SelectedOrder.Id}?",
@@ -278,26 +273,11 @@ public partial class RepairOrdersViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanChangeStatus))]
     private async Task ChangeStatusAsync()
     {
         if (SelectedOrder is null)
-        {
-            _dialogService.ShowError(
-                "Выберите заявку.",
-                "Изменение статуса");
-
             return;
-        }
-
-        if (SelectedOrder.Status == OrderStatus.Issued)
-        {
-            _dialogService.ShowError(
-                "Заявка уже выдана клиенту.",
-                "Изменение статуса");
-
-            return;
-        }
 
         var nextStatus = SelectedOrder.Status switch
         {

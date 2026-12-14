@@ -35,6 +35,22 @@ public partial class ServicesViewModel : ViewModelBase
         _dialogService = dialogService;
     }
 
+    partial void OnSelectedServiceChanged(Service? value)
+    {
+        EditServiceCommand.NotifyCanExecuteChanged();
+        DeleteServiceCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanEditService()
+    {
+        return SelectedService is not null;
+    }
+
+    private bool CanDeleteService()
+    {
+        return SelectedService is not null;
+    }
+
     [RelayCommand]
     private async Task LoadServicesAsync()
     {
@@ -54,6 +70,7 @@ public partial class ServicesViewModel : ViewModelBase
         catch (Exception ex)
         {
             ErrorMessage = $"Не удалось загрузить услуги: {ex.Message}";
+
             _dialogService.ShowError(
                 ex.Message,
                 "Ошибка загрузки услуг");
@@ -78,17 +95,11 @@ public partial class ServicesViewModel : ViewModelBase
             await LoadServicesAsync();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditService))]
     private async Task EditServiceAsync()
     {
         if (SelectedService is null)
-        {
-            _dialogService.ShowError(
-                "Выберите услугу для редактирования.",
-                "Редактирование услуги");
-
             return;
-        }
 
         try
         {
@@ -98,6 +109,11 @@ public partial class ServicesViewModel : ViewModelBase
             if (service is null)
             {
                 ErrorMessage = "Услуга не найдена.";
+
+                _dialogService.ShowError(
+                    ErrorMessage,
+                    "Редактирование услуги");
+
                 return;
             }
 
@@ -121,17 +137,11 @@ public partial class ServicesViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanDeleteService))]
     private async Task DeleteServiceAsync()
     {
         if (SelectedService is null)
-        {
-            _dialogService.ShowError(
-                "Выберите услугу для удаления.",
-                "Удаление услуги");
-
             return;
-        }
 
         bool confirmed = _dialogService.Confirm(
             $"Вы действительно хотите удалить услугу \"{SelectedService.Name}\"?",

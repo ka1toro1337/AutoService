@@ -164,9 +164,74 @@
             </DockPanel>
         </Border>
 
-        <!-- Основная область: без дополнительной верхней панели -->
+
         <ContentControl Grid.Column="1"
-                        Content="{Binding CurrentViewModel}"
-                        Margin="25"/>
+                Content="{Binding CurrentViewModel}"
+                Margin="25"/>
+
+        <!-- Всплывающие уведомления -->
+        <ItemsControl Grid.Column="1"
+              ItemsSource="{Binding Notifications}"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Top"
+              Margin="0,20,20,0"
+              Width="360"
+              MaxHeight="500"
+              IsHitTestVisible="False">
+
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border CornerRadius="8"
+                    Padding="16,12"
+                    Margin="0,0,0,8"
+                    Background="#2563EB">
+
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#2563EB"/>
+
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Type}"
+                                         Value="Success">
+                                        <Setter Property="Background"
+                                        Value="#15803D"/>
+                                    </DataTrigger>
+
+                                    <DataTrigger Binding="{Binding Type}"
+                                         Value="Error">
+                                        <Setter Property="Background"
+                                        Value="#DC2626"/>
+                                    </DataTrigger>
+
+                                    <DataTrigger Binding="{Binding Type}"
+                                         Value="Warning">
+                                        <Setter Property="Background"
+                                        Value="#D97706"/>
+                                    </DataTrigger>
+
+                                    <DataTrigger Binding="{Binding Type}"
+                                         Value="Info">
+                                        <Setter Property="Background"
+                                        Value="#2563EB"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+
+                        <TextBlock Text="{Binding Message}"
+                           Foreground="White"
+                           FontSize="13"
+                           TextWrapping="Wrap"/>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
     </Grid>
 </Window>
