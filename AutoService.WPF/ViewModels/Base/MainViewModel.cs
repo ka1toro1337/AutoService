@@ -1,10 +1,11 @@
 ﻿
 using AutoService.WPF.Services.Navigation;
+using AutoService.WPF.ViewModels.Cars;
+using AutoService.WPF.ViewModels.Clients;
 using AutoService.WPF.ViewModels.Dashboard;
+using AutoService.WPF.ViewModels.Masters;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using AutoService.WPF.ViewModels.Clients;
-using AutoService.WPF.ViewModels.Cars;
 
 namespace AutoService.WPF.ViewModels.Base;
 
@@ -48,5 +49,11 @@ public partial class MainViewModel : ViewModelBase
     private void ShowCars()
     {
         _navigationService.NavigateTo<CarsViewModel>();
+    }
+
+    [RelayCommand]
+    private void ShowMasters()
+    {
+        _navigationService.NavigateTo<MastersViewModel>();
     }
 }
