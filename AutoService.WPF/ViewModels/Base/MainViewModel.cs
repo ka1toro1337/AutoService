@@ -6,6 +6,7 @@ using AutoService.WPF.ViewModels.Dashboard;
 using AutoService.WPF.ViewModels.Masters;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using AutoService.WPF.ViewModels.Services;
 
 namespace AutoService.WPF.ViewModels.Base;
 
@@ -55,5 +56,11 @@ public partial class MainViewModel : ViewModelBase
     private void ShowMasters()
     {
         _navigationService.NavigateTo<MastersViewModel>();
+    }
+
+    [RelayCommand]
+    private void ShowServices()
+    {
+        _navigationService.NavigateTo<ServicesViewModel>();
     }
 }

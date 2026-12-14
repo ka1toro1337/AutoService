@@ -8,7 +8,9 @@
              xmlns:cars="clr-namespace:AutoService.WPF.ViewModels.Cars"
              xmlns:carsViews="clr-namespace:AutoService.WPF.Views.Cars"
              xmlns:masters="clr-namespace:AutoService.WPF.ViewModels.Masters"
-             xmlns:mastersViews="clr-namespace:AutoService.WPF.Views.Masters">
+             xmlns:mastersViews="clr-namespace:AutoService.WPF.Views.Masters"
+             xmlns:services="clr-namespace:AutoService.WPF.ViewModels.Services"
+             xmlns:serviceViews="clr-namespace:AutoService.WPF.Views.Services">
 
     <Application.Resources>
         
@@ -26,6 +28,10 @@
 
         <DataTemplate DataType="{x:Type masters:MastersViewModel}">
             <mastersViews:MastersView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type services:ServicesViewModel}">
+            <serviceViews:ServicesView/>
         </DataTemplate>
 
     </Application.Resources>
