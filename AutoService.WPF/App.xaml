@@ -12,7 +12,9 @@
              xmlns:services="clr-namespace:AutoService.WPF.ViewModels.Services"
              xmlns:serviceViews="clr-namespace:AutoService.WPF.Views.Services"
              xmlns:repairOrders="clr-namespace:AutoService.WPF.ViewModels.RepairOrders"
-             xmlns:repairOrderViews="clr-namespace:AutoService.WPF.Views.RepairOrders">
+             xmlns:repairOrderViews="clr-namespace:AutoService.WPF.Views.RepairOrders"
+             xmlns:reports="clr-namespace:AutoService.WPF.ViewModels.Reports"
+             xmlns:reportViews="clr-namespace:AutoService.WPF.Views.Reports">
 
     <Application.Resources>
         
@@ -38,6 +40,10 @@
 
         <DataTemplate DataType="{x:Type repairOrders:RepairOrdersViewModel}">
             <repairOrderViews:RepairOrdersView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type reports:ReportViewModel}">
+            <reportViews:ReportView/>
         </DataTemplate>
 
     </Application.Resources>

@@ -12,6 +12,7 @@ using AutoService.WPF.ViewModels.RepairOrders;
 using AutoService.WPF.ViewModels.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
+using AutoService.WPF.ViewModels.Reports;
 
 namespace AutoService.WPF;
 
@@ -38,7 +39,7 @@ public partial class App : Application
         services.AddTransient<MastersViewModel>();
         services.AddTransient<ServicesViewModel>();
         services.AddTransient<RepairOrdersViewModel>();
-        services.AddTransient<RepairOrdersViewModel>();
+        services.AddTransient<ReportViewModel>();
         services.AddScoped<MainWindow>();
 
         _serviceProvider = services.BuildServiceProvider(

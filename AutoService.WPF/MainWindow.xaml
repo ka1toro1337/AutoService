@@ -118,6 +118,16 @@
                                FontSize="13"
                                Margin="12,20,12,4"/>
 
+                    <Button Content="Отчёты"
+                            Command="{Binding ShowReportsCommand}"
+                            Background="Transparent"
+                            Foreground="#CBD5E1"
+                            BorderThickness="0"
+                            HorizontalContentAlignment="Left"
+                            Padding="16,12"
+                            FontSize="14"
+                            Cursor="Hand"/>
+
                 </StackPanel>
 
                 <!-- Нижняя часть -->

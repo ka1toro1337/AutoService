@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using AutoService.WPF.ViewModels.Services;
 using AutoService.WPF.ViewModels.RepairOrders;
+using AutoService.WPF.ViewModels.Reports;
 
 namespace AutoService.WPF.ViewModels.Base;
 
@@ -69,5 +70,11 @@ public partial class MainViewModel : ViewModelBase
     private void ShowRepairOrders()
     {
         _navigationService.NavigateTo<RepairOrdersViewModel>();
+    }
+
+    [RelayCommand]
+    private void ShowReports()
+    {
+        _navigationService.NavigateTo<ReportViewModel>();
     }
 }

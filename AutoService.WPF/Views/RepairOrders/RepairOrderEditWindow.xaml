@@ -181,8 +181,7 @@
                                                     Width="120"/>
 
                                 <DataGridTextColumn Header="Сумма"
-                                                    Binding="{Binding PriceAtCreation,
-                                                              StringFormat=N2}"
+                                                    Binding="{Binding LineTotal, StringFormat=N2}"
                                                     Width="120"/>
                             </DataGrid.Columns>
                         </DataGrid>
